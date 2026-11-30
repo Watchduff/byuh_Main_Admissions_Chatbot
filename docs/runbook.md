@@ -30,7 +30,7 @@ common incident cause, so this is the first thing to check.
 | Var | Purpose | Notes |
 |-----|---------|-------|
 | `DATABASE_URL` | Neon Postgres connection string | Use the pooled connection string. Rotating it requires a redeploy. |
-| `CRON_SECRET` | Bearer token the scrape cron + manual GitHub/curl trigger must present | If unset, the cron endpoint runs **unauthenticated** — always set it in production. |
+| `CRON_SECRET` | Bearer token the scrape cron + manual GitHub/curl trigger must present | Required. If unset, the cron endpoint refuses every call (503), so nightly scrapes stop until it is set. |
 | `REGISTRATION_KEY` | Gates admin self-registration at `/register` | Keep secret; anyone with it can create an admin account. |
 | `COOKIE_SECURE` | Forces the `Secure` flag on session cookies | Set truthy in production (HTTPS). See `docs/vm-https-cookie-issue.md`. |
 | `OPENAI_API_KEY` | LLM + embedding access via `@ai-sdk/openai` (`src/lib/ai.ts`) | Required. Without it chat and ingestion fail. |
@@ -133,6 +133,7 @@ Run after every production promotion (≈2 minutes):
 | Widget not loading on host site | `embed.js` URL / CORS / bad deploy | Roll back deploy (§3); verify the embed script src points at the live Vercel URL. |
 | Answers error out / stream cuts off | OpenAI outage; missing or invalid `OPENAI_API_KEY` | Check function logs + OpenAI status; confirm `OPENAI_API_KEY` is set. Fallback messaging should show to visitors. |
 | DB connection errors | `DATABASE_URL` rotated/wrong; Neon at connection cap | Verify the pooled `DATABASE_URL`; check Neon connection count. Redeploy after fixing the var. |
+| Cron scrape returns 503 | `CRON_SECRET` is not set in the app's environment | Set it in `.env` (and the cron caller's copy), then restart the app. |
 | Cron scrape returns 401 | `CRON_SECRET` mismatch between caller and env | Confirm `CRON_SECRET` is set and the caller sends `Authorization: Bearer <CRON_SECRET>`. |
 | Answers miss a page that obviously exists in the KB | IVFFlat recall: index centroids stale, or too few lists probed | The chat search sets `ivfflat.probes = 10` (see `src/app/api/chat/route.ts`); ingestion re-runs `REINDEX INDEX byuh_chunks_embedding_idx` after every ingest. If answers still miss, run `REINDEX INDEX byuh_chunks_embedding_idx;` manually against the production DB. |
 | Content stale / a run stuck "running" | Serverless function killed mid-scrape (>20 min ⇒ treated as stale) | `/scraping` flags stale runs and unblocks a fresh trigger — hit **manual re-scrape**. |

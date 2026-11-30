@@ -3,7 +3,7 @@ import { promisify } from 'node:util';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { pool } from '@/db/index';
-import { useSecureCookies } from '@/lib/cookies';
+import { shouldUseSecureCookies } from '@/lib/cookies';
 
 const scryptAsync = promisify(scrypt);
 
@@ -46,7 +46,7 @@ export async function createSession(userId: string): Promise<string> {
   cookieStore.set(COOKIE_NAME, sessionId, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: useSecureCookies(),
+    secure: shouldUseSecureCookies(),
     maxAge: SESSION_MAX_AGE,
     path: '/',
   });

@@ -102,6 +102,7 @@ export default function ConversationsPage() {
 
   // Reset to the first page whenever the search query changes.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- load/reset on change, same pattern as the chat page
     setPage(1);
   }, [query]);
 

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { authRateLimit } from '@/lib/auth-rate-limit';
 import { pool } from '@/db/index';
 import { createSession, hashPassword, timingSafeStringEqual } from '@/lib/auth';
 
@@ -8,6 +9,9 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 8;
 
 export async function POST(req: Request) {
+  const limited = authRateLimit(req, 'register');
+  if (limited) return limited;
+
   const body = (await req.json().catch(() => ({}))) as {
     email?: string;
     password?: string;
