@@ -138,7 +138,7 @@ export default function ConversationsPage() {
 
   return (
     <div className="min-h-dvh" style={{ background: '#f6f6f8' }}>
-      <header className="px-4 sm:px-6 py-4 shadow-sm" style={{ background: '#ba0c2f' }}>
+      <header className="px-4 sm:px-6 py-4 shadow-sm" style={{ background: 'var(--brand)' }}>
         <div className="max-w-6xl mx-auto flex items-center gap-3">
           <Image
             src="/logo.png"
@@ -186,7 +186,7 @@ export default function ConversationsPage() {
                 placeholder="Search by title…"
                 className="w-full rounded-lg border pl-9 pr-3 py-2 text-[14px] outline-none transition-colors bg-white"
                 style={{ borderColor: '#e6e6e6', color: '#141414' }}
-                onFocus={(e) => { e.currentTarget.style.borderColor = '#ba0c2f'; }}
+                onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--brand)'; }}
                 onBlur={(e) => { e.currentTarget.style.borderColor = '#e6e6e6'; }}
               />
             </div>
@@ -209,7 +209,7 @@ export default function ConversationsPage() {
                     key={c.id}
                     onClick={() => openConversation(c.id)}
                     className="w-full text-left bg-white rounded-xl border shadow-sm px-4 py-3 transition-all hover:shadow-md cursor-pointer"
-                    style={{ borderColor: active ? '#ba0c2f' : '#e6e6e6' }}
+                    style={{ borderColor: active ? 'var(--brand)' : '#e6e6e6' }}
                   >
                     <div className="flex items-start gap-2">
                       <span className="flex-1 text-[14px] font-semibold leading-snug truncate" style={{ color: '#141414' }}>
@@ -222,7 +222,7 @@ export default function ConversationsPage() {
                           </span>
                         )}
                         {c.thumbsDown > 0 && (
-                          <span className="inline-flex items-center gap-0.5" style={{ color: '#ba0c2f' }}>
+                          <span className="inline-flex items-center gap-0.5" style={{ color: 'var(--brand)' }}>
                             <ThumbsDown size={11} />{c.thumbsDown}
                           </span>
                         )}
@@ -308,8 +308,8 @@ export default function ConversationsPage() {
                       <div
                         className="rounded-lg px-3.5 py-2.5 text-[13.5px] leading-relaxed"
                         style={{
-                          background: m.role === 'user' ? '#f6f6f8' : 'rgba(186, 12, 47, 0.04)',
-                          borderLeft: `3px solid ${m.role === 'user' ? '#c4c4c4' : '#ba0c2f'}`,
+                          background: m.role === 'user' ? '#f6f6f8' : 'rgb(var(--brand-rgb) / 0.04)',
+                          borderLeft: `3px solid ${m.role === 'user' ? '#c4c4c4' : 'var(--brand)'}`,
                           color: '#141414',
                         }}
                       >
@@ -347,7 +347,7 @@ export default function ConversationsPage() {
                               <ThumbsUp size={12} /> Helpful
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 font-medium" style={{ color: '#ba0c2f' }}>
+                            <span className="inline-flex items-center gap-1 font-medium" style={{ color: 'var(--brand)' }}>
                               <ThumbsDown size={12} /> Not helpful
                             </span>
                           )}

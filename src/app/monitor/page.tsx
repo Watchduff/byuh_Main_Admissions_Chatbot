@@ -174,7 +174,7 @@ function DailyChart({ daily }: { daily: DailyPoint[] }) {
                     className="w-full max-w-[26px] rounded-t transition-opacity"
                     style={{
                       height: `${h}px`,
-                      background: '#ba0c2f',
+                      background: 'var(--brand)',
                       opacity: hovered === null || isHovered ? 1 : 0.55,
                     }}
                   />
@@ -273,7 +273,7 @@ function RowMenu({ onDelete }: { onDelete: () => Promise<void> }) {
               }
             }}
             className="w-full flex items-center gap-2 px-3 py-1.5 text-[13px] text-left hover:bg-red-50 cursor-pointer disabled:opacity-50"
-            style={{ color: '#ba0c2f' }}
+            style={{ color: 'var(--brand)' }}
           >
             <Trash2 size={13} />
             {busy ? 'Deleting…' : 'Delete thumbs-down'}
@@ -357,7 +357,7 @@ export default function MonitorPage() {
 
   return (
     <div className="min-h-dvh" style={{ background: '#f6f6f8' }}>
-      <header className="px-4 sm:px-6 py-4 shadow-sm" style={{ background: '#ba0c2f' }}>
+      <header className="px-4 sm:px-6 py-4 shadow-sm" style={{ background: 'var(--brand)' }}>
         <div className="max-w-6xl mx-auto flex items-center gap-3">
           <Image
             src="/logo.png"
@@ -398,9 +398,9 @@ export default function MonitorPage() {
                 onClick={() => setDays(w.days)}
                 className="px-3 py-1.5 rounded-lg text-[13px] font-medium border transition-colors cursor-pointer"
                 style={{
-                  background: active ? '#ba0c2f' : 'white',
+                  background: active ? 'var(--brand)' : 'white',
                   color: active ? 'white' : '#141414',
-                  borderColor: active ? '#ba0c2f' : '#e6e6e6',
+                  borderColor: active ? 'var(--brand)' : '#e6e6e6',
                 }}
               >
                 {w.label}
@@ -428,13 +428,13 @@ export default function MonitorPage() {
                 label="Escalation rate"
                 value={pct(m.escalationRate)}
                 sub={`${m.escalations} to a human${m.escalationsPending > 0 ? ` · ${m.escalationsPending} pending` : ''}`}
-                accent={m.escalationsPending > 0 ? '#ba0c2f' : undefined}
+                accent={m.escalationsPending > 0 ? 'var(--brand)' : undefined}
               />
               <StatTile
                 label="Thumbs-down rate"
                 value={pct(m.thumbsDownRate)}
                 sub={`${m.thumbsDown} 👎 of ${m.rated} rated`}
-                accent={m.thumbsDownRate !== null && m.thumbsDownRate >= 0.25 ? '#ba0c2f' : undefined}
+                accent={m.thumbsDownRate !== null && m.thumbsDownRate >= 0.25 ? 'var(--brand)' : undefined}
               />
               <StatTile
                 label="Feedback coverage"
@@ -446,7 +446,7 @@ export default function MonitorPage() {
             {/* Daily volume trend */}
             <div className="bg-white rounded-xl border shadow-sm p-4 sm:p-5 mb-5" style={{ borderColor: '#e6e6e6' }}>
               <div className="flex items-center gap-2 mb-4">
-                <MessagesSquare size={15} style={{ color: '#ba0c2f' }} />
+                <MessagesSquare size={15} style={{ color: 'var(--brand)' }} />
                 <h2 className="text-[14px] font-semibold" style={{ color: '#141414' }}>
                   Questions per day
                 </h2>
@@ -462,7 +462,7 @@ export default function MonitorPage() {
               {/* Recent thumbs-down */}
               <section className="bg-white rounded-xl border shadow-sm overflow-hidden" style={{ borderColor: '#e6e6e6' }}>
                 <div className="px-4 py-3 border-b flex items-center gap-2" style={{ borderColor: '#f0f0f0' }}>
-                  <ThumbsDown size={14} style={{ color: '#ba0c2f' }} />
+                  <ThumbsDown size={14} style={{ color: 'var(--brand)' }} />
                   <h2 className="text-[14px] font-semibold" style={{ color: '#141414' }}>
                     Recent thumbs-down
                   </h2>
@@ -493,7 +493,7 @@ export default function MonitorPage() {
                           </p>
                         )}
                         {d.comment && (
-                          <p className="mt-1 text-[12px] italic leading-snug" style={{ color: '#ba0c2f' }}>
+                          <p className="mt-1 text-[12px] italic leading-snug" style={{ color: 'var(--brand)' }}>
                             “{d.comment}”
                           </p>
                         )}
@@ -533,9 +533,9 @@ export default function MonitorPage() {
                         <span
                           className="shrink-0 text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-full"
                           style={{
-                            color: e.status === 'pending' ? '#ba0c2f' : '#1f7a1f',
+                            color: e.status === 'pending' ? 'var(--brand)' : '#1f7a1f',
                             background:
-                              e.status === 'pending' ? 'rgba(186,12,47,0.08)' : 'rgba(31,122,31,0.08)',
+                              e.status === 'pending' ? 'rgb(var(--brand-rgb) / 0.08)' : 'rgba(31,122,31,0.08)',
                           }}
                         >
                           {e.status}

@@ -1,11 +1,32 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/*
+ * Interface color. Every page reads its main color from these variables,
+ * so changing the theme means changing only this block.
+ *
+ * To go back to the original BYU–Hawaii red, use:
+ *   --brand: #ba0c2f;  --brand-rgb: 186 12 47;
+ *   --brand-hover: #9e1b34;  --brand-dark: #6b0a1f;
+ * (and the color in public/embed.js).
+ */
+:root {
+  --brand: #0057b8;
+  --brand-rgb: 0 87 184;
+  --brand-hover: #00468f;
+  --brand-dark: #002e5d;
+
+  /* Errors and failures stay red whatever the theme. */
+  --danger: #ba0c2f;
+  --danger-rgb: 186 12 47;
+}
+
 @theme inline {
-  /* BYUH Brand Palette — exact values from admissions.byuh.edu */
-  --color-byuh-crimson: #ba0c2f;
-  --color-byuh-burgundy: #9e1b34;
-  --color-byuh-dark: #6b0a1f;
+  /* BYUH Brand Palette — exact values from admissions.byuh.edu.
+     crimson/burgundy/dark follow the interface color above. */
+  --color-byuh-crimson: var(--brand);
+  --color-byuh-burgundy: var(--brand-hover);
+  --color-byuh-dark: var(--brand-dark);
   --color-byuh-gold: #946f0a;
   --color-byuh-gold-light: #b8940e;
   --color-byuh-navy: #002e5d;

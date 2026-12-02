@@ -122,7 +122,7 @@ export default function TicketsPage() {
 
   return (
     <div className="min-h-dvh" style={{ background: '#f6f6f8' }}>
-      <header className="px-4 sm:px-6 py-4 shadow-sm" style={{ background: '#ba0c2f' }}>
+      <header className="px-4 sm:px-6 py-4 shadow-sm" style={{ background: 'var(--brand)' }}>
         <div className="max-w-5xl mx-auto flex items-center gap-3">
           <Image
             src="/logo.png"
@@ -164,13 +164,13 @@ export default function TicketsPage() {
                   className={`px-3 py-1.5 rounded-md text-[13px] font-medium capitalize transition-colors cursor-pointer ${
                     filter === f ? 'bg-white shadow-sm' : 'text-gray-600 hover:text-gray-900'
                   }`}
-                  style={filter === f ? { color: '#ba0c2f' } : {}}
+                  style={filter === f ? { color: 'var(--brand)' } : {}}
                 >
                   {f}
                   {f === 'open' && stats.open > 0 ? (
                     <span
                       className="ml-1.5 inline-flex items-center justify-center text-[10px] font-semibold rounded-full px-1.5"
-                      style={{ background: '#ba0c2f', color: 'white', minWidth: '1.1rem' }}
+                      style={{ background: 'var(--brand)', color: 'white', minWidth: '1.1rem' }}
                     >
                       {stats.open}
                     </span>
@@ -182,9 +182,9 @@ export default function TicketsPage() {
             <button
               onClick={() => setShowForm((v) => !v)}
               className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-white text-[13px] font-medium transition-colors cursor-pointer"
-              style={{ background: '#ba0c2f' }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = '#9e1b34'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = '#ba0c2f'; }}
+              style={{ background: 'var(--brand)' }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--brand-hover)'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = 'var(--brand)'; }}
             >
               {showForm ? <X size={14} /> : <Plus size={14} />}
               {showForm ? 'Cancel' : 'New ticket'}
@@ -201,7 +201,7 @@ export default function TicketsPage() {
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-medium capitalize transition-colors cursor-pointer ${
                       formType === t ? 'bg-white shadow-sm' : 'text-gray-600 hover:text-gray-900'
                     }`}
-                    style={formType === t ? { color: '#ba0c2f' } : {}}
+                    style={formType === t ? { color: 'var(--brand)' } : {}}
                   >
                     {t === 'bug' ? <Bug size={13} /> : <Lightbulb size={13} />}
                     {t === 'bug' ? 'Bug report' : 'Feature request'}
@@ -218,7 +218,7 @@ export default function TicketsPage() {
                   placeholder={formType === 'bug' ? 'e.g. Country criteria page 500s on load' : 'e.g. Add CSV export to /monitor'}
                   className="w-full rounded-lg border px-3 py-2 text-[14px] outline-none transition-colors"
                   style={{ borderColor: '#e6e6e6', color: '#141414' }}
-                  onFocus={(e) => { e.currentTarget.style.borderColor = '#ba0c2f'; e.currentTarget.style.boxShadow = '0 0 0 1px #ba0c2f'; }}
+                  onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.boxShadow = '0 0 0 1px var(--brand)'; }}
                   onBlur={(e) => { e.currentTarget.style.borderColor = '#e6e6e6'; e.currentTarget.style.boxShadow = 'none'; }}
                 />
               </div>
@@ -233,19 +233,19 @@ export default function TicketsPage() {
                   placeholder={formType === 'bug' ? 'What happened? Steps to reproduce, expected vs. actual.' : 'What should this do, and why does it matter?'}
                   className="w-full rounded-lg border px-3 py-2 text-[14px] outline-none transition-colors resize-y"
                   style={{ borderColor: '#e6e6e6', color: '#141414' }}
-                  onFocus={(e) => { e.currentTarget.style.borderColor = '#ba0c2f'; e.currentTarget.style.boxShadow = '0 0 0 1px #ba0c2f'; }}
+                  onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.boxShadow = '0 0 0 1px var(--brand)'; }}
                   onBlur={(e) => { e.currentTarget.style.borderColor = '#e6e6e6'; e.currentTarget.style.boxShadow = 'none'; }}
                 />
               </div>
-              {formError && <p className="text-[12px]" style={{ color: '#ba0c2f' }}>{formError}</p>}
+              {formError && <p className="text-[12px]" style={{ color: 'var(--danger)' }}>{formError}</p>}
               <div className="flex justify-end">
                 <button
                   onClick={submitTicket}
                   disabled={submitting || !formTitle.trim() || !formDescription.trim()}
                   className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-white text-[13px] font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                  style={{ background: '#ba0c2f' }}
-                  onMouseEnter={(e) => { if (!e.currentTarget.disabled) e.currentTarget.style.background = '#9e1b34'; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.background = '#ba0c2f'; }}
+                  style={{ background: 'var(--brand)' }}
+                  onMouseEnter={(e) => { if (!e.currentTarget.disabled) e.currentTarget.style.background = 'var(--brand-hover)'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.background = 'var(--brand)'; }}
                 >
                   {submitting ? 'Submitting...' : 'Submit ticket'}
                 </button>
@@ -279,10 +279,10 @@ export default function TicketsPage() {
               <div className="px-5 py-4 flex items-start gap-3">
                 <div
                   className="shrink-0 mt-0.5 w-8 h-8 rounded-full flex items-center justify-center"
-                  style={{ background: isOpen ? 'rgba(186, 12, 47, 0.1)' : 'rgba(34, 139, 34, 0.1)' }}
+                  style={{ background: isOpen ? 'rgb(var(--brand-rgb) / 0.1)' : 'rgba(34, 139, 34, 0.1)' }}
                 >
                   {isOpen ? (
-                    t.type === 'bug' ? <Bug size={16} style={{ color: '#ba0c2f' }} /> : <Lightbulb size={16} style={{ color: '#ba0c2f' }} />
+                    t.type === 'bug' ? <Bug size={16} style={{ color: 'var(--danger)' }} /> : <Lightbulb size={16} style={{ color: 'var(--brand)' }} />
                   ) : (
                     <CheckCircle2 size={16} style={{ color: '#228b22' }} />
                   )}
@@ -292,8 +292,8 @@ export default function TicketsPage() {
                     <span
                       className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full"
                       style={{
-                        background: t.type === 'bug' ? 'rgba(186, 12, 47, 0.1)' : 'rgba(148, 111, 10, 0.1)',
-                        color: t.type === 'bug' ? '#ba0c2f' : '#946f0a',
+                        background: t.type === 'bug' ? 'rgb(var(--danger-rgb) / 0.1)' : 'rgba(148, 111, 10, 0.1)',
+                        color: t.type === 'bug' ? 'var(--danger)' : '#946f0a',
                       }}
                     >
                       {t.type === 'bug' ? 'Bug' : 'Feature'}
@@ -301,8 +301,8 @@ export default function TicketsPage() {
                     <span
                       className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full"
                       style={{
-                        background: isOpen ? 'rgba(186, 12, 47, 0.1)' : 'rgba(34, 139, 34, 0.1)',
-                        color: isOpen ? '#ba0c2f' : '#228b22',
+                        background: isOpen ? 'rgb(var(--brand-rgb) / 0.1)' : 'rgba(34, 139, 34, 0.1)',
+                        color: isOpen ? 'var(--brand)' : '#228b22',
                       }}
                     >
                       {t.status}

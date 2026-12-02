@@ -274,7 +274,7 @@ export default function ChatPanel({
           {messages.length === 0 && (
             <div className="flex flex-col items-center justify-center py-10 sm:py-16">
               <div className="w-20 h-20 rounded-full flex items-center justify-center mb-6"
-                style={{ background: '#ba0c2f' }}>
+                style={{ background: 'var(--brand)' }}>
                 <Image
                   src="/logo.png"
                   alt="BYU–Hawaii"
@@ -331,7 +331,7 @@ export default function ChatPanel({
                     style={{ color: '#141414', borderColor: '#e6e6e6' }}
                   >
                     <span>{s.label}</span>
-                    <ArrowRight size={14} className="shrink-0 opacity-0 group-hover:opacity-60 transition-opacity" style={{ color: '#ba0c2f' }} />
+                    <ArrowRight size={14} className="shrink-0 opacity-0 group-hover:opacity-60 transition-opacity" style={{ color: 'var(--brand)' }} />
                   </button>
                 ))}
               </div>

@@ -49,7 +49,8 @@
 
   var data = (script && script.dataset) || {};
   var position = 'right';
-  var color = '#ba0c2f';
+  // Matches --brand in src/app/globals.css (original red: #ba0c2f).
+  var color = '#0057b8';
   var greeting = data.greeting || 'Chat with us';
 
   var Z = 2147483000; // sit above almost everything on the host page

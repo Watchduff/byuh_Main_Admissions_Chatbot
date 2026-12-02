@@ -179,7 +179,7 @@ export default function CountriesPage() {
     <div className="min-h-dvh" style={{ background: '#f6f6f8' }}>
       <header
         className="px-4 sm:px-6 py-4 shadow-sm"
-        style={{ background: '#ba0c2f' }}
+        style={{ background: 'var(--brand)' }}
       >
         <div className="max-w-7xl mx-auto flex items-center gap-3">
           <Image
@@ -224,9 +224,9 @@ export default function CountriesPage() {
               <button
                 onClick={() => setSelectedId('new')}
                 className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-white text-[13px] font-medium transition-colors cursor-pointer"
-                style={{ background: '#ba0c2f' }}
-                onMouseEnter={(e) => { e.currentTarget.style.background = '#9e1b34'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.background = '#ba0c2f'; }}
+                style={{ background: 'var(--brand)' }}
+                onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--brand-hover)'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = 'var(--brand)'; }}
               >
                 <Plus size={14} />
                 New country
@@ -239,7 +239,7 @@ export default function CountriesPage() {
                   placeholder="Search countries or regions"
                   className="w-full rounded-lg border pl-8 pr-3 py-2 text-[13px] outline-none transition-colors"
                   style={{ borderColor: '#e6e6e6', color: '#141414' }}
-                  onFocus={(e) => { e.currentTarget.style.borderColor = '#ba0c2f'; e.currentTarget.style.boxShadow = '0 0 0 1px #ba0c2f'; }}
+                  onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.boxShadow = '0 0 0 1px var(--brand)'; }}
                   onBlur={(e) => { e.currentTarget.style.borderColor = '#e6e6e6'; e.currentTarget.style.boxShadow = 'none'; }}
                 />
               </div>
@@ -260,8 +260,8 @@ export default function CountriesPage() {
                     className="w-full text-left px-3 py-2 border-b transition-colors cursor-pointer block"
                     style={{
                       borderColor: '#f3f3f5',
-                      background: isSelected ? 'rgba(186, 12, 47, 0.06)' : 'white',
-                      borderLeft: `3px solid ${isSelected ? '#ba0c2f' : 'transparent'}`,
+                      background: isSelected ? 'rgb(var(--brand-rgb) / 0.06)' : 'white',
+                      borderLeft: `3px solid ${isSelected ? 'var(--brand)' : 'transparent'}`,
                     }}
                     onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.background = '#fafafb'; }}
                     onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.background = 'white'; }}
@@ -318,8 +318,8 @@ export default function CountriesPage() {
                       onClick={remove}
                       disabled={deleting}
                       className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-medium border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                      style={{ borderColor: '#e6e6e6', color: '#ba0c2f' }}
-                      onMouseEnter={(e) => { if (!e.currentTarget.disabled) e.currentTarget.style.background = 'rgba(186, 12, 47, 0.06)'; }}
+                      style={{ borderColor: '#e6e6e6', color: 'var(--brand)' }}
+                      onMouseEnter={(e) => { if (!e.currentTarget.disabled) e.currentTarget.style.background = 'rgb(var(--brand-rgb) / 0.06)'; }}
                       onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                     >
                       <Trash2 size={14} />
@@ -387,9 +387,9 @@ export default function CountriesPage() {
                     onClick={save}
                     disabled={saving || !draft.country.trim()}
                     className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-white text-[13px] font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                    style={{ background: '#ba0c2f' }}
-                    onMouseEnter={(e) => { if (!e.currentTarget.disabled) e.currentTarget.style.background = '#9e1b34'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.background = '#ba0c2f'; }}
+                    style={{ background: 'var(--brand)' }}
+                    onMouseEnter={(e) => { if (!e.currentTarget.disabled) e.currentTarget.style.background = 'var(--brand-hover)'; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.background = 'var(--brand)'; }}
                   >
                     <Save size={14} />
                     {saving ? 'Saving…' : isNew ? 'Create' : 'Save changes'}
@@ -419,14 +419,14 @@ function Field({
     <div>
       <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1" style={{ color: '#666' }}>
         {label}
-        {required && <span style={{ color: '#ba0c2f' }}> *</span>}
+        {required && <span style={{ color: 'var(--brand)' }}> *</span>}
       </label>
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="w-full rounded-lg border px-3 py-2 text-[14px] outline-none transition-colors"
         style={{ borderColor: '#e6e6e6', color: '#141414' }}
-        onFocus={(e) => { e.currentTarget.style.borderColor = '#ba0c2f'; e.currentTarget.style.boxShadow = '0 0 0 1px #ba0c2f'; }}
+        onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.boxShadow = '0 0 0 1px var(--brand)'; }}
         onBlur={(e) => { e.currentTarget.style.borderColor = '#e6e6e6'; e.currentTarget.style.boxShadow = 'none'; }}
       />
     </div>
@@ -453,7 +453,7 @@ function TextAreaField({
         rows={5}
         className="w-full rounded-lg border px-3 py-2 text-[14px] outline-none transition-colors resize-y font-mono"
         style={{ borderColor: '#e6e6e6', color: '#141414' }}
-        onFocus={(e) => { e.currentTarget.style.borderColor = '#ba0c2f'; e.currentTarget.style.boxShadow = '0 0 0 1px #ba0c2f'; }}
+        onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.boxShadow = '0 0 0 1px var(--brand)'; }}
         onBlur={(e) => { e.currentTarget.style.borderColor = '#e6e6e6'; e.currentTarget.style.boxShadow = 'none'; }}
       />
     </div>

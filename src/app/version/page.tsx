@@ -87,7 +87,7 @@ export default function VersionPage() {
 
   return (
     <div className="min-h-dvh" style={{ background: '#f6f6f8' }}>
-      <header className="px-4 sm:px-6 py-4 shadow-sm" style={{ background: '#ba0c2f' }}>
+      <header className="px-4 sm:px-6 py-4 shadow-sm" style={{ background: 'var(--brand)' }}>
         <div className="max-w-6xl mx-auto flex items-center gap-3">
           <Image
             src="/logo.png"
@@ -144,7 +144,7 @@ export default function VersionPage() {
 
         <div className="bg-white rounded-xl border shadow-sm overflow-hidden" style={{ borderColor: '#e6e6e6' }}>
           <div className="px-4 py-3 border-b flex items-center gap-2" style={{ borderColor: '#f0f0f0' }}>
-            <CalendarClock size={14} style={{ color: '#ba0c2f' }} />
+            <CalendarClock size={14} style={{ color: 'var(--brand)' }} />
             <h2 className="text-[14px] font-semibold" style={{ color: '#141414' }}>
               Last {data?.commits.length || 5} commits in this version
             </h2>

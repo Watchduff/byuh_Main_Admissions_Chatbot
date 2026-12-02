@@ -32,8 +32,8 @@ const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>(function ChatInpu
         className="flex-1 rounded-lg border px-4 py-3 text-[14px] outline-none transition-colors disabled:opacity-50 placeholder:text-gray-400"
         style={{ borderColor: '#e6e6e6', color: '#141414' }}
         onFocus={(e) => {
-          e.currentTarget.style.borderColor = '#ba0c2f';
-          e.currentTarget.style.boxShadow = '0 0 0 1px #ba0c2f';
+          e.currentTarget.style.borderColor = 'var(--brand)';
+          e.currentTarget.style.boxShadow = '0 0 0 1px var(--brand)';
         }}
         onBlur={(e) => {
           e.currentTarget.style.borderColor = '#e6e6e6';
@@ -45,12 +45,12 @@ const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>(function ChatInpu
         aria-label="Send message"
         disabled={disabled || !value.trim()}
         className="shrink-0 rounded-lg p-3 text-white transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
-        style={{ background: '#ba0c2f' }}
+        style={{ background: 'var(--brand)' }}
         onMouseEnter={(e) => {
-          if (!e.currentTarget.disabled) e.currentTarget.style.background = '#9e1b34';
+          if (!e.currentTarget.disabled) e.currentTarget.style.background = 'var(--brand-hover)';
         }}
         onMouseLeave={(e) => {
-          e.currentTarget.style.background = '#ba0c2f';
+          e.currentTarget.style.background = 'var(--brand)';
         }}
       >
         <Send size={18} />

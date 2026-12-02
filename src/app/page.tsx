@@ -156,7 +156,7 @@ export default function Home() {
 
       {/* ─── Main Area ─── */}
       <div className="flex flex-col flex-1 min-w-0 min-h-0">
-        <header className="sticky top-0 z-20 shrink-0 flex items-center gap-3 px-4 py-0 h-14" style={{ background: '#ba0c2f' }}>
+        <header className="sticky top-0 z-20 shrink-0 flex items-center gap-3 px-4 py-0 h-14" style={{ background: 'var(--brand)' }}>
           <button
             onClick={() => setSidebarOpen(true)}
             aria-label="Open menu"

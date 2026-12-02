@@ -151,7 +151,7 @@ export default function SupportPage() {
     <div className="min-h-dvh" style={{ background: '#f6f6f8' }}>
       <header
         className="px-4 sm:px-6 py-4 shadow-sm"
-        style={{ background: '#ba0c2f' }}
+        style={{ background: 'var(--brand)' }}
       >
         <div className="max-w-5xl mx-auto flex items-center gap-3">
           <Image
@@ -209,7 +209,7 @@ export default function SupportPage() {
             onClick={toggleSupport}
             disabled={supportEnabled === null || savingToggle}
             className="shrink-0 relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-            style={{ background: supportEnabled ? '#ba0c2f' : '#d4d4d4' }}
+            style={{ background: supportEnabled ? 'var(--brand)' : '#d4d4d4' }}
           >
             <span
               className="inline-block h-5 w-5 rounded-full bg-white shadow transition-transform"
@@ -231,7 +231,7 @@ export default function SupportPage() {
                 placeholder="e.g. Alohi, Student Housing"
                 className="w-full rounded-lg border px-3 py-2 text-[14px] outline-none transition-colors"
                 style={{ borderColor: '#e6e6e6', color: '#141414' }}
-                onFocus={(e) => { e.currentTarget.style.borderColor = '#ba0c2f'; e.currentTarget.style.boxShadow = '0 0 0 1px #ba0c2f'; }}
+                onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.boxShadow = '0 0 0 1px var(--brand)'; }}
                 onBlur={(e) => { e.currentTarget.style.borderColor = '#e6e6e6'; e.currentTarget.style.boxShadow = 'none'; }}
               />
             </div>
@@ -243,13 +243,13 @@ export default function SupportPage() {
                   className={`px-3 py-1.5 rounded-md text-[13px] font-medium capitalize transition-colors cursor-pointer ${
                     filter === f ? 'bg-white shadow-sm' : 'text-gray-600 hover:text-gray-900'
                   }`}
-                  style={filter === f ? { color: '#ba0c2f' } : {}}
+                  style={filter === f ? { color: 'var(--brand)' } : {}}
                 >
                   {f}
                   {f === 'pending' && stats.pending > 0 ? (
                     <span
                       className="ml-1.5 inline-flex items-center justify-center text-[10px] font-semibold rounded-full px-1.5"
-                      style={{ background: '#ba0c2f', color: 'white', minWidth: '1.1rem' }}
+                      style={{ background: 'var(--brand)', color: 'white', minWidth: '1.1rem' }}
                     >
                       {stats.pending}
                     </span>
@@ -294,11 +294,11 @@ export default function SupportPage() {
                 <div
                   className="shrink-0 mt-0.5 w-8 h-8 rounded-full flex items-center justify-center"
                   style={{
-                    background: isPending ? 'rgba(186, 12, 47, 0.1)' : 'rgba(34, 139, 34, 0.1)',
+                    background: isPending ? 'rgb(var(--brand-rgb) / 0.1)' : 'rgba(34, 139, 34, 0.1)',
                   }}
                 >
                   {isPending ? (
-                    <Clock size={16} style={{ color: '#ba0c2f' }} />
+                    <Clock size={16} style={{ color: 'var(--brand)' }} />
                   ) : (
                     <CheckCircle2 size={16} style={{ color: '#228b22' }} />
                   )}
@@ -308,8 +308,8 @@ export default function SupportPage() {
                     <span
                       className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full"
                       style={{
-                        background: isPending ? 'rgba(186, 12, 47, 0.1)' : 'rgba(34, 139, 34, 0.1)',
-                        color: isPending ? '#ba0c2f' : '#228b22',
+                        background: isPending ? 'rgb(var(--brand-rgb) / 0.1)' : 'rgba(34, 139, 34, 0.1)',
+                        color: isPending ? 'var(--brand)' : '#228b22',
                       }}
                     >
                       {r.status}
@@ -352,8 +352,8 @@ export default function SupportPage() {
                           key={idx}
                           className="rounded-lg px-3 py-2 text-[13px] leading-relaxed"
                           style={{
-                            background: m.role === 'user' ? '#f6f6f8' : 'rgba(186, 12, 47, 0.04)',
-                            borderLeft: `3px solid ${m.role === 'user' ? '#c4c4c4' : '#ba0c2f'}`,
+                            background: m.role === 'user' ? '#f6f6f8' : 'rgb(var(--brand-rgb) / 0.04)',
+                            borderLeft: `3px solid ${m.role === 'user' ? '#c4c4c4' : 'var(--brand)'}`,
                           }}
                         >
                           <div className="text-[10px] font-semibold uppercase tracking-wider mb-1" style={{ color: '#999' }}>
@@ -385,7 +385,7 @@ export default function SupportPage() {
                       placeholder="Write a clear, warm answer. The student will see this in their chat."
                       className="w-full rounded-lg border px-3 py-2 text-[14px] outline-none transition-colors resize-y"
                       style={{ borderColor: '#e6e6e6', color: '#141414' }}
-                      onFocus={(e) => { e.currentTarget.style.borderColor = '#ba0c2f'; e.currentTarget.style.boxShadow = '0 0 0 1px #ba0c2f'; }}
+                      onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.boxShadow = '0 0 0 1px var(--brand)'; }}
                       onBlur={(e) => { e.currentTarget.style.borderColor = '#e6e6e6'; e.currentTarget.style.boxShadow = 'none'; }}
                     />
                     <div className="flex justify-end">
@@ -393,9 +393,9 @@ export default function SupportPage() {
                         onClick={() => submitAnswer(r.id)}
                         disabled={submitting === r.id || !(answers[r.id]?.trim())}
                         className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-white text-[13px] font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                        style={{ background: '#ba0c2f' }}
-                        onMouseEnter={(e) => { if (!e.currentTarget.disabled) e.currentTarget.style.background = '#9e1b34'; }}
-                        onMouseLeave={(e) => { e.currentTarget.style.background = '#ba0c2f'; }}
+                        style={{ background: 'var(--brand)' }}
+                        onMouseEnter={(e) => { if (!e.currentTarget.disabled) e.currentTarget.style.background = 'var(--brand-hover)'; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.background = 'var(--brand)'; }}
                       >
                         <Send size={14} />
                         {submitting === r.id ? 'Sending...' : 'Send reply'}

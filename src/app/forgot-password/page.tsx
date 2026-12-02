@@ -84,7 +84,7 @@ export default function ForgotPasswordPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full rounded-lg border px-3 py-2 text-[14px] outline-none transition-colors"
                 style={{ borderColor: '#e6e6e6', color: '#141414' }}
-                onFocus={(e) => { e.currentTarget.style.borderColor = '#ba0c2f'; e.currentTarget.style.boxShadow = '0 0 0 1px #ba0c2f'; }}
+                onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.boxShadow = '0 0 0 1px var(--brand)'; }}
                 onBlur={(e) => { e.currentTarget.style.borderColor = '#e6e6e6'; e.currentTarget.style.boxShadow = 'none'; }}
                 required
               />
@@ -94,9 +94,9 @@ export default function ForgotPasswordPage() {
               type="submit"
               disabled={submitting}
               className="w-full flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-white text-[14px] font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-              style={{ background: '#ba0c2f' }}
-              onMouseEnter={(e) => { if (!e.currentTarget.disabled) e.currentTarget.style.background = '#9e1b34'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = '#ba0c2f'; }}
+              style={{ background: 'var(--brand)' }}
+              onMouseEnter={(e) => { if (!e.currentTarget.disabled) e.currentTarget.style.background = 'var(--brand-hover)'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = 'var(--brand)'; }}
             >
               <Mail size={15} />
               {submitting ? 'Sending…' : 'Send reset link'}
@@ -105,7 +105,7 @@ export default function ForgotPasswordPage() {
         )}
 
         <div className="text-center text-[13px]" style={{ color: '#666' }}>
-          <Link href="/login" className="font-medium hover:underline" style={{ color: '#ba0c2f' }}>
+          <Link href="/login" className="font-medium hover:underline" style={{ color: 'var(--brand)' }}>
             Back to sign in
           </Link>
         </div>

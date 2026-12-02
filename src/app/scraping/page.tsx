@@ -142,8 +142,8 @@ function StatusBadge({ run }: { run: Run }) {
     Icon = CheckCircle2;
     spin = false;
   } else if (run.status === 'error') {
-    color = '#ba0c2f';
-    bg = 'rgba(186,12,47,0.08)';
+    color = 'var(--danger)';
+    bg = 'rgb(var(--danger-rgb) / 0.08)';
     label = 'Failed';
     Icon = XCircle;
     spin = false;
@@ -396,7 +396,7 @@ export default function ScrapingPage() {
 
   return (
     <div className="min-h-dvh" style={{ background: '#f6f6f8' }}>
-      <header className="px-4 sm:px-6 py-4 shadow-sm" style={{ background: '#ba0c2f' }}>
+      <header className="px-4 sm:px-6 py-4 shadow-sm" style={{ background: 'var(--brand)' }}>
         <div className="max-w-6xl mx-auto flex items-center gap-3">
           <Image
             src="/logo.png"
@@ -478,7 +478,7 @@ export default function ScrapingPage() {
             onClick={() => runNow(selectedCount > 0 ? [...selected] : undefined)}
             disabled={!!busy}
             className="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-[14px] font-semibold text-white transition-colors cursor-pointer disabled:cursor-not-allowed"
-            style={{ background: busy ? '#c98' : '#ba0c2f', opacity: busy ? 0.85 : 1 }}
+            style={{ background: busy ? '#c98' : 'var(--brand)', opacity: busy ? 0.85 : 1 }}
           >
             {busy ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />}
             {busy
@@ -523,7 +523,7 @@ export default function ScrapingPage() {
         {/* Subdomains */}
         <div className="bg-white rounded-xl border shadow-sm overflow-hidden mb-5" style={{ borderColor: '#e6e6e6' }}>
           <div className="px-4 py-3 border-b flex items-center gap-2" style={{ borderColor: '#f0f0f0' }}>
-            <Globe size={14} style={{ color: '#ba0c2f' }} />
+            <Globe size={14} style={{ color: 'var(--brand)' }} />
             <h2 className="text-[14px] font-semibold" style={{ color: '#141414' }}>
               Subdomains scraped
             </h2>
@@ -543,7 +543,7 @@ export default function ScrapingPage() {
                       disabled={!!busy || allSources.length === 0}
                       onChange={() => setSelected(allSelected ? new Set() : new Set(allSources))}
                       className="cursor-pointer disabled:cursor-not-allowed"
-                      style={{ accentColor: '#ba0c2f' }}
+                      style={{ accentColor: 'var(--brand)' }}
                     />
                   </th>
                   <th className="font-semibold uppercase text-[10px] tracking-wider px-4 py-2">Source</th>
@@ -559,7 +559,7 @@ export default function ScrapingPage() {
                   <tr
                     key={s.source}
                     className="align-top"
-                    style={selected.has(s.source) ? { background: 'rgba(186,12,47,0.04)' } : undefined}
+                    style={selected.has(s.source) ? { background: 'rgb(var(--brand-rgb) / 0.04)' } : undefined}
                   >
                     <td className="pl-4 py-2.5 w-8">
                       <input
@@ -569,7 +569,7 @@ export default function ScrapingPage() {
                         disabled={!!busy}
                         onChange={() => toggleSelected(s.source)}
                         className="mt-1 cursor-pointer disabled:cursor-not-allowed"
-                        style={{ accentColor: '#ba0c2f' }}
+                        style={{ accentColor: 'var(--brand)' }}
                       />
                     </td>
                     <td className="px-4 py-2.5">
@@ -606,7 +606,7 @@ export default function ScrapingPage() {
                       ) : (
                         <span
                           className="inline-flex items-center gap-1 text-[11px] font-medium"
-                          style={{ color: '#ba0c2f' }}
+                          style={{ color: 'var(--brand)' }}
                         >
                           <AlertTriangle size={12} /> never saved
                         </span>
@@ -629,7 +629,7 @@ export default function ScrapingPage() {
                       {s.lastStatus === 'incomplete' && (
                         <div
                           className="flex items-center gap-1 text-[11px] font-medium"
-                          style={{ color: '#ba0c2f' }}
+                          style={{ color: 'var(--danger)' }}
                           title={s.lastError ?? undefined}
                         >
                           <AlertTriangle size={12} /> incomplete {relativeTime(s.lastAttemptAt)}: site refused
@@ -648,7 +648,7 @@ export default function ScrapingPage() {
                       {(s.lastStatus === 'empty' || s.lastStatus === 'error') && (
                         <div
                           className="flex items-center gap-1 text-[11px] font-medium"
-                          style={{ color: '#ba0c2f' }}
+                          style={{ color: 'var(--danger)' }}
                           title={s.lastError ?? undefined}
                         >
                           <AlertTriangle size={12} /> last attempt failed {relativeTime(s.lastAttemptAt)}
@@ -689,7 +689,7 @@ export default function ScrapingPage() {
         {/* Recent runs */}
         <div className="bg-white rounded-xl border shadow-sm overflow-hidden" style={{ borderColor: '#e6e6e6' }}>
           <div className="px-4 py-3 border-b flex items-center gap-2" style={{ borderColor: '#f0f0f0' }}>
-            <RefreshCw size={14} style={{ color: '#ba0c2f' }} />
+            <RefreshCw size={14} style={{ color: 'var(--brand)' }} />
             <h2 className="text-[14px] font-semibold" style={{ color: '#141414' }}>
               Scrape history
             </h2>
@@ -715,7 +715,7 @@ export default function ScrapingPage() {
                     <td className="px-4 py-2.5">
                       <StatusBadge run={r} />
                       {r.error && (
-                        <div className="mt-1 text-[11px] leading-snug max-w-[260px]" style={{ color: '#ba0c2f' }}>
+                        <div className="mt-1 text-[11px] leading-snug max-w-[260px]" style={{ color: 'var(--danger)' }}>
                           {r.error}
                         </div>
                       )}

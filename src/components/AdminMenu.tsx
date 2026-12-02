@@ -216,8 +216,8 @@ export default function AdminMenu() {
                   role="menuitem"
                   className="flex items-center gap-2.5 px-3 py-2.5 text-[13px] transition-colors"
                   style={{
-                    background: active ? 'rgba(186, 12, 47, 0.06)' : 'white',
-                    color: active ? '#ba0c2f' : '#141414',
+                    background: active ? 'rgb(var(--brand-rgb) / 0.06)' : 'white',
+                    color: active ? 'var(--brand)' : '#141414',
                     fontWeight: active ? 600 : 500,
                   }}
                   onMouseEnter={(e) => {

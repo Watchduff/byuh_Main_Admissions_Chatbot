@@ -70,7 +70,7 @@ export default function ChatMessages({
         >
           {m.role === 'assistant' && (
             <div className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center mr-2.5 mt-0.5"
-              style={{ background: '#ba0c2f' }}>
+              style={{ background: 'var(--brand)' }}>
               <Image
                 src={assistantBadgeSrc}
                 alt=""
@@ -88,7 +88,7 @@ export default function ChatMessages({
             }`}
             style={
               m.role === 'user'
-                ? { background: '#ba0c2f' }
+                ? { background: 'var(--brand)' }
                 : { borderColor: '#e6e6e6' }
             }
           >
@@ -174,7 +174,7 @@ export default function ChatMessages({
       {showTypingDots && (
         <div className="flex justify-start">
           <div className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center mr-2.5 mt-0.5"
-            style={{ background: '#ba0c2f' }}>
+            style={{ background: 'var(--brand)' }}>
             <Image src={assistantBadgeSrc} alt="" width={20} height={14} className="h-3 w-auto brightness-0 invert" />
           </div>
           <div className="bg-white border rounded-2xl rounded-bl-sm px-4 py-3.5 shadow-sm"
@@ -185,7 +185,7 @@ export default function ChatMessages({
                   key={i}
                   className="w-2 h-2 rounded-full"
                   style={{
-                    background: '#ba0c2f',
+                    background: 'var(--brand)',
                     animation: `chatpulse 1.4s ease-in-out infinite`,
                     animationDelay: `${i * 0.2}s`,
                   }}

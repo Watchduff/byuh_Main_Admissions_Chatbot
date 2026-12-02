@@ -123,9 +123,9 @@ export default function DisclaimerGate() {
         <div className="flex items-center gap-2.5 px-5 py-4 border-b" style={{ borderColor: '#f0f0f0' }}>
           <span
             className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center"
-            style={{ background: 'rgba(186,12,47,0.08)' }}
+            style={{ background: 'rgb(var(--brand-rgb) / 0.08)' }}
           >
-            <ShieldCheck size={17} style={{ color: '#ba0c2f' }} />
+            <ShieldCheck size={17} style={{ color: 'var(--brand)' }} />
           </span>
           <h2
             id="byuh-disclaimer-title"
@@ -181,7 +181,7 @@ export default function DisclaimerGate() {
             onClick={reviewing ? () => setReviewing(false) : accept}
             disabled={saving}
             className="w-full py-2.5 rounded-lg text-[14px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
-            style={{ background: '#ba0c2f' }}
+            style={{ background: 'var(--brand)' }}
           >
             {reviewing ? 'Close' : saving ? 'One moment…' : DISCLAIMER_ACCEPT_LABEL}
           </button>

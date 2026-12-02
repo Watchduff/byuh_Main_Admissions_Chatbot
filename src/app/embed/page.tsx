@@ -66,7 +66,7 @@ export default function EmbedPage() {
     <div className="flex flex-col h-dvh bg-white">
       <header
         className="shrink-0 flex items-center gap-3 px-4 h-14"
-        style={{ background: '#ba0c2f' }}
+        style={{ background: 'var(--brand)' }}
       >
         <Image
           src="/logo.png"

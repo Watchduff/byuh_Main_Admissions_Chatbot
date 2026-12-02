@@ -71,7 +71,7 @@ export default function MessageFeedback({ rating, onRate }: MessageFeedbackProps
           className={baseBtn}
           style={
             rating === 'down'
-              ? { background: 'rgba(186,12,47,0.10)', color: '#ba0c2f' }
+              ? { background: 'rgb(var(--brand-rgb) / 0.10)', color: 'var(--brand)' }
               : { color: '#999' }
           }
         >
@@ -102,7 +102,7 @@ export default function MessageFeedback({ rating, onRate }: MessageFeedbackProps
             type="button"
             onClick={submitComment}
             className="text-[12px] font-medium px-3 py-1.5 rounded-md text-white cursor-pointer"
-            style={{ background: '#ba0c2f' }}
+            style={{ background: 'var(--brand)' }}
           >
             Send
           </button>
