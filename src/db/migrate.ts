@@ -1,5 +1,6 @@
 import { Pool } from 'pg';
 import { config } from 'dotenv';
+import { REVIEW_TABLE_SQL } from './review-table';
 config({ path: '.env' });
 
 async function migrate() {
@@ -345,6 +346,10 @@ async function migrate() {
       );
     `);
     console.log('✓ password_reset_tokens table ready');
+
+    // Admin reviews of bot answers (see src/lib/reviews.ts).
+    await client.query(REVIEW_TABLE_SQL);
+    console.log('✓ answer_reviews table ready');
 
     console.log('Migrations complete!');
   } finally {

@@ -96,8 +96,15 @@ Fastest recovery for a bad deploy — **do this first, diagnose second.**
   `redirectToSupport` escalation lands here; work the queue down.
 - **`/scraping`** — scrape-run history + "next scheduled refresh" + a manual
   re-trigger. Confirms ingestion is healthy and content is fresh.
-- **`/conversations`** — read-only transcript viewer for spot-checking answer
-  quality and investigating a specific 👎.
+- **`/conversations`** — transcript viewer for spot-checking answer quality
+  and investigating a specific 👎. "Review this answer" under any bot reply
+  records what is wrong and, optionally, the correct answer.
+- **`/reviews`** — the list of flagged answers (Open / Resolved). Work each
+  one (check with the owning office, fix the bot's instructions or content),
+  then resolve it with a note on what was done. Reviews keep their own copy
+  of the question and answer, so they survive a visitor deleting the chat.
+  Stored in `answer_reviews`; reviews do not change the bot's answers by
+  themselves.
 
 ### Platform monitoring
 - **Vercel** → Deployments (build health), Functions/Logs (runtime errors,
