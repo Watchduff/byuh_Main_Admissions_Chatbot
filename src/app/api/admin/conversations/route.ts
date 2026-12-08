@@ -1,6 +1,7 @@
 import { pool } from '@/db/index';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
+import { ensureReviewsTable } from '@/lib/reviews';
 
 export const runtime = 'nodejs';
 
@@ -11,6 +12,7 @@ export const runtime = 'nodejs';
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin();
   if (auth instanceof NextResponse) return auth;
+  await ensureReviewsTable();
 
   const q = req.nextUrl.searchParams.get('q')?.trim();
 
@@ -52,7 +54,9 @@ export async function GET(req: NextRequest) {
               COUNT(m.id)                              AS message_count,
               MAX(m.created_at)                        AS last_message_at,
               COUNT(*) FILTER (WHERE mf.rating = 'up')   AS thumbs_up,
-              COUNT(*) FILTER (WHERE mf.rating = 'down') AS thumbs_down
+              COUNT(*) FILTER (WHERE mf.rating = 'down') AS thumbs_down,
+              (SELECT COUNT(*) FROM answer_reviews ar
+                WHERE ar.conversation_id = c.id AND ar.status = 'open') AS open_reviews
          FROM conversations c
          JOIN chat_messages m ON m.conversation_id = c.id
          LEFT JOIN message_feedback mf ON mf.message_id = m.id
@@ -71,6 +75,7 @@ export async function GET(req: NextRequest) {
       last_message_at: string;
       thumbs_up: string;
       thumbs_down: string;
+      open_reviews: string;
     }) => ({
       id: r.id,
       title: r.title,
@@ -79,6 +84,7 @@ export async function GET(req: NextRequest) {
       messageCount: Number(r.message_count),
       thumbsUp: Number(r.thumbs_up),
       thumbsDown: Number(r.thumbs_down),
+      openReviews: Number(r.open_reviews),
     }));
 
     return NextResponse.json({

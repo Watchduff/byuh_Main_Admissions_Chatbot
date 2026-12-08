@@ -4,7 +4,8 @@ An AI chatbot that answers questions about BYU–Hawaii from the university's ow
 web pages. It scrapes BYU–Hawaii subdomains into a Postgres + pgvector
 knowledge base, retrieves the relevant pages for each question, and answers with
 OpenAI `gpt-4o-mini`, citing its sources. Admins get pages for support
-requests, country admission criteria, conversations, monitoring and scraping.
+requests, country admission criteria, conversations, answer reviews,
+monitoring and scraping.
 
 Built with Next.js 16 (App Router), the Vercel AI SDK, Drizzle ORM and Tailwind.
 

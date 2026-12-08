@@ -4,11 +4,14 @@ import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import Link from 'next/link';
 import {
   ArrowLeft,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  Flag,
   MessagesSquare,
   RefreshCw,
   Search,
@@ -25,6 +28,18 @@ interface ConversationSummary {
   messageCount: number;
   thumbsUp: number;
   thumbsDown: number;
+  openReviews: number;
+}
+
+interface Review {
+  id: string;
+  comment: string;
+  correctedAnswer: string | null;
+  status: 'open' | 'resolved';
+  createdBy: string;
+  resolvedBy: string | null;
+  resolutionNote: string | null;
+  createdAt: string;
 }
 
 interface TranscriptMessage {
@@ -34,6 +49,7 @@ interface TranscriptMessage {
   createdAt: string;
   sources: Array<{ url: string; title: string }>;
   feedback: { rating: string; comment: string | null } | null;
+  reviews: Review[];
 }
 
 interface Transcript {
@@ -62,6 +78,141 @@ function formatTimestamp(iso: string | null): string {
   }
 }
 
+const fieldClass =
+  'w-full rounded-lg border px-3 py-2 text-[13px] outline-none transition-colors resize-y bg-white';
+
+// Form for flagging one assistant answer. Saves to /api/admin/reviews, which
+// also puts it on the /reviews list.
+function ReviewForm({
+  messageId,
+  onSaved,
+  onCancel,
+}: {
+  messageId: number;
+  onSaved: (review: Review) => void;
+  onCancel: () => void;
+}) {
+  const [comment, setComment] = useState('');
+  const [correctedAnswer, setCorrectedAnswer] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function save() {
+    if (!comment.trim()) {
+      setError('Please say what is wrong with the answer.');
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/admin/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messageId, comment, correctedAnswer }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Failed: ${res.status}`);
+      onSaved(data as Review);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to save review');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const focusOn = (e: React.FocusEvent<HTMLTextAreaElement>) => { e.currentTarget.style.borderColor = '#ba0c2f'; };
+  const focusOff = (e: React.FocusEvent<HTMLTextAreaElement>) => { e.currentTarget.style.borderColor = '#e6e6e6'; };
+
+  return (
+    <div className="mt-2 rounded-lg border p-3 space-y-2.5" style={{ borderColor: '#e6e6e6', background: '#fafafb' }}>
+      <div>
+        <label htmlFor={`review-comment-${messageId}`} className="block text-[11px] font-semibold uppercase tracking-wider mb-1" style={{ color: '#666' }}>
+          What&apos;s wrong with this answer?
+        </label>
+        <textarea
+          id={`review-comment-${messageId}`}
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
+          rows={2}
+          autoFocus
+          placeholder="e.g. Students can still send TOEFL or IELTS scores after the ELAT registration closes."
+          className={fieldClass}
+          style={{ borderColor: '#e6e6e6', color: '#141414' }}
+          onFocus={focusOn}
+          onBlur={focusOff}
+        />
+      </div>
+      <div>
+        <label htmlFor={`review-correct-${messageId}`} className="block text-[11px] font-semibold uppercase tracking-wider mb-1" style={{ color: '#666' }}>
+          Correct answer <span className="normal-case font-normal tracking-normal">(optional)</span>
+        </label>
+        <textarea
+          id={`review-correct-${messageId}`}
+          value={correctedAnswer}
+          onChange={(e) => setCorrectedAnswer(e.target.value)}
+          rows={3}
+          placeholder="What the assistant should have said."
+          className={fieldClass}
+          style={{ borderColor: '#e6e6e6', color: '#141414' }}
+          onFocus={focusOn}
+          onBlur={focusOff}
+        />
+      </div>
+      {error && <p className="text-[12px]" style={{ color: '#ba0c2f' }}>{error}</p>}
+      <div className="flex justify-end gap-2">
+        <button
+          onClick={onCancel}
+          className="px-3 py-1.5 rounded-lg border bg-white text-[13px] font-medium hover:bg-gray-50 cursor-pointer"
+          style={{ borderColor: '#e6e6e6', color: '#444' }}
+        >
+          Cancel
+        </button>
+        <button
+          onClick={save}
+          disabled={saving || !comment.trim()}
+          className="px-3 py-1.5 rounded-lg text-white text-[13px] font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          style={{ background: '#ba0c2f' }}
+          onMouseEnter={(e) => { if (!e.currentTarget.disabled) e.currentTarget.style.background = '#9e1b34'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = '#ba0c2f'; }}
+        >
+          {saving ? 'Saving…' : 'Send to review list'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// One saved review, shown under the answer it is about.
+function ReviewNote({ review }: { review: Review }) {
+  const open = review.status === 'open';
+  return (
+    <div className="mt-2 rounded-lg border px-3 py-2.5 text-[12.5px]" style={{ borderColor: open ? 'rgba(148, 111, 10, 0.35)' : 'rgba(34, 139, 34, 0.3)', background: open ? 'rgba(148, 111, 10, 0.05)' : 'rgba(34, 139, 34, 0.04)' }}>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+        <span
+          className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full"
+          style={{ background: open ? 'rgba(148, 111, 10, 0.12)' : 'rgba(34, 139, 34, 0.1)', color: open ? '#946f0a' : '#228b22' }}
+        >
+          {open ? <Flag size={10} /> : <CheckCircle2 size={10} />}
+          {open ? 'In review' : 'Resolved'}
+        </span>
+        <span style={{ color: '#999' }}>{review.createdBy} · {formatTimestamp(review.createdAt)}</span>
+      </div>
+      <p className="whitespace-pre-wrap" style={{ color: '#141414' }}>{review.comment}</p>
+      {review.correctedAnswer && (
+        <div className="mt-1.5">
+          <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: '#666' }}>Correct answer</span>
+          <p className="whitespace-pre-wrap" style={{ color: '#444' }}>{review.correctedAnswer}</p>
+        </div>
+      )}
+      {!open && review.resolutionNote && (
+        <p className="mt-1.5" style={{ color: '#666' }}>
+          <span className="font-medium">Resolved{review.resolvedBy ? ` by ${review.resolvedBy}` : ''}:</span> {review.resolutionNote}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function ConversationsPage() {
   const [conversations, setConversations] = useState<ConversationSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -75,6 +226,7 @@ export default function ConversationsPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [transcript, setTranscript] = useState<Transcript | null>(null);
   const [transcriptLoading, setTranscriptLoading] = useState(false);
+  const [reviewingId, setReviewingId] = useState<number | null>(null);
 
   const loadConversations = useCallback(async (q: string, p: number) => {
     setLoading(true);
@@ -114,6 +266,7 @@ export default function ConversationsPage() {
 
   const openConversation = useCallback(async (id: string) => {
     setSelectedId(id);
+    setReviewingId(null);
     setTranscript(null);
     setTranscriptLoading(true);
     try {
@@ -126,6 +279,16 @@ export default function ConversationsPage() {
       setTranscriptLoading(false);
     }
   }, []);
+
+  // Show a just-saved review under its answer and bump the list badge.
+  const addReview = useCallback((messageId: number, review: Review) => {
+    setReviewingId(null);
+    setTranscript((t) => t && {
+      ...t,
+      messages: t.messages.map((m) => (m.id === messageId ? { ...m, reviews: [...m.reviews, review] } : m)),
+    });
+    setConversations((list) => list?.map((c) => (c.id === selectedId ? { ...c, openReviews: c.openReviews + 1 } : c)) ?? list);
+  }, [selectedId]);
 
   // Deep link: /conversations?id=<uuid> (e.g. from a Monitoring thumbs-down
   // row) opens that transcript straight away, even if it isn't on page 1.
@@ -154,7 +317,7 @@ export default function ConversationsPage() {
               Conversations
             </h1>
             <p className="text-[11px] sm:text-xs text-white/70 mt-0.5">
-              Read-only view of visitor chats for monitoring and content improvement
+              Read visitor chats and flag answers that need correcting
             </p>
           </div>
           <button
@@ -217,6 +380,11 @@ export default function ConversationsPage() {
                         {c.title}
                       </span>
                       <div className="shrink-0 flex items-center gap-1.5 text-[11px]">
+                        {c.openReviews > 0 && (
+                          <span className="inline-flex items-center gap-0.5" style={{ color: '#946f0a' }} title={`${c.openReviews} answer${c.openReviews === 1 ? '' : 's'} in review`}>
+                            <Flag size={11} />{c.openReviews}
+                          </span>
+                        )}
                         {c.thumbsUp > 0 && (
                           <span className="inline-flex items-center gap-0.5" style={{ color: '#1f7a1f' }}>
                             <ThumbsUp size={11} />{c.thumbsUp}
@@ -356,6 +524,34 @@ export default function ConversationsPage() {
                             <span className="italic" style={{ color: '#666' }}>&ldquo;{m.feedback.comment}&rdquo;</span>
                           )}
                         </div>
+                      )}
+
+                      {m.role === 'assistant' && (
+                        <>
+                          {m.reviews.map((r) => <ReviewNote key={r.id} review={r} />)}
+                          {reviewingId === m.id ? (
+                            <ReviewForm
+                              messageId={m.id}
+                              onSaved={(r) => addReview(m.id, r)}
+                              onCancel={() => setReviewingId(null)}
+                            />
+                          ) : (
+                            <div className="mt-1.5 flex items-center gap-3">
+                              <button
+                                onClick={() => setReviewingId(m.id)}
+                                className="inline-flex items-center gap-1 px-2 py-1 -ml-2 rounded-md text-[12px] font-medium transition-colors hover:bg-black/5 cursor-pointer"
+                                style={{ color: '#666' }}
+                              >
+                                <Flag size={12} /> Review this answer
+                              </button>
+                              {m.reviews.length > 0 && (
+                                <Link href="/reviews" className="text-[12px] font-medium hover:underline" style={{ color: '#946f0a' }}>
+                                  Open review list →
+                                </Link>
+                              )}
+                            </div>
+                          )}
+                        </>
                       )}
                     </div>
                   ))}

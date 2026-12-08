@@ -1,6 +1,7 @@
 import { pool } from '@/db/index';
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
+import { ensureReviewsTable, REVIEW_COLUMNS, reviewToClient, type Review, type ReviewRow } from '@/lib/reviews';
 
 export const runtime = 'nodejs';
 
@@ -8,13 +9,15 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 
 // Read-only full transcript of one conversation for the admin viewer,
 // including each assistant message's saved sources and its 👍/👎 rating +
-// comment (if any).
+// comment (if any), plus any admin reviews of it.
 export async function GET(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireAdmin();
   if (auth instanceof NextResponse) return auth;
+
+  await ensureReviewsTable();
 
   const { id } = await params;
   if (!UUID_REGEX.test(id)) {
@@ -41,6 +44,20 @@ export async function GET(
       [id]
     );
 
+    const reviewRows = await client.query<ReviewRow>(
+      `SELECT ${REVIEW_COLUMNS} FROM answer_reviews r
+        WHERE r.conversation_id = $1
+        ORDER BY r.created_at ASC`,
+      [id]
+    );
+    const reviewsByMessage = new Map<number, Review[]>();
+    for (const r of reviewRows.rows) {
+      if (r.message_id === null) continue;
+      const list = reviewsByMessage.get(r.message_id) ?? [];
+      list.push(reviewToClient(r));
+      reviewsByMessage.set(r.message_id, list);
+    }
+
     const messages = rows.rows.map((m: {
       id: number;
       role: string;
@@ -63,6 +80,7 @@ export async function GET(
         createdAt: m.created_at,
         sources,
         feedback: m.rating ? { rating: m.rating, comment: m.comment } : null,
+        reviews: reviewsByMessage.get(m.id) ?? [],
       };
     });
 

@@ -218,3 +218,24 @@ export const countryCriteria = pgTable('country_criteria', {
   notAccepted: text('not_accepted'),
   updatedAt: timestamp('updated_at').defaultNow(),
 });
+
+// Admin reviews of bot answers, filed from /conversations and worked from
+// /reviews. Keeps a copy of the question and answer so a review survives the
+// visitor deleting the conversation. Created by REVIEW_TABLE_SQL in
+// src/lib/reviews.ts.
+export const answerReviews = pgTable('answer_reviews', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  messageId: integer('message_id').references(() => chatMessages.id, { onDelete: 'set null' }),
+  conversationId: uuid('conversation_id').references(() => conversations.id, { onDelete: 'set null' }),
+  questionText: text('question_text').notNull().default(''),
+  answerText: text('answer_text').notNull(),
+  comment: text('comment').notNull(),
+  correctedAnswer: text('corrected_answer'),
+  // 'open' or 'resolved'.
+  status: text('status').notNull().default('open'),
+  createdBy: text('created_by').notNull(),
+  resolvedBy: text('resolved_by'),
+  resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+  resolutionNote: text('resolution_note'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
+});
