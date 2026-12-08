@@ -11,7 +11,7 @@
  * This is a temporary workaround — see docs/vm-https-cookie-issue.md. The real
  * fix is to put the VM behind HTTPS and remove the override.
  */
-export function useSecureCookies(): boolean {
+export function shouldUseSecureCookies(): boolean {
   if (process.env.COOKIE_SECURE === 'false') return false;
   if (process.env.COOKIE_SECURE === 'true') return true;
   return process.env.NODE_ENV === 'production';

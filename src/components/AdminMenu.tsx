@@ -136,6 +136,7 @@ export default function AdminMenu() {
 
   // Close on route change.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- load/reset on change, same pattern as the chat page
     setOpen(false);
   }, [pathname]);
 

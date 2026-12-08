@@ -58,6 +58,7 @@ export default function TicketsPage() {
   }, [filter]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- load/reset on change, same pattern as the chat page
     loadTickets();
   }, [loadTickets]);
 

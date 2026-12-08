@@ -1,10 +1,14 @@
 import { NextResponse } from 'next/server';
+import { authRateLimit } from '@/lib/auth-rate-limit';
 import { pool } from '@/db/index';
 import { createSession, verifyPassword } from '@/lib/auth';
 
 export const runtime = 'nodejs';
 
 export async function POST(req: Request) {
+  const limited = authRateLimit(req, 'login');
+  if (limited) return limited;
+
   const body = (await req.json().catch(() => ({}))) as {
     email?: string;
     password?: string;

@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { pool } from '@/db/index';
-import { useSecureCookies } from '@/lib/cookies';
+import { shouldUseSecureCookies } from '@/lib/cookies';
 
 const COOKIE_NAME = 'byuh_session';
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
@@ -41,7 +41,7 @@ export async function getOrCreateSessionId(): Promise<string> {
     // `Secure`, so when cookies aren't secure (plain-http localhost dev, or the
     // internal VM with COOKIE_SECURE=false) we fall back to `lax` — the embed
     // iframe won't persist a session over HTTP, but first-party use still works.
-    const secure = useSecureCookies();
+    const secure = shouldUseSecureCookies();
     cookieStore.set(COOKIE_NAME, sessionId, {
       httpOnly: true,
       sameSite: secure ? 'none' : 'lax',

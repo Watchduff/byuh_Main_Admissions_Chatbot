@@ -67,6 +67,7 @@ export default function SupportPage() {
   }, [filter]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- load/reset on change, same pattern as the chat page
     loadRequests();
   }, [loadRequests]);
 
@@ -103,6 +104,7 @@ export default function SupportPage() {
 
   useEffect(() => {
     const saved = typeof window !== 'undefined' ? window.localStorage.getItem('supportName') : null;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- load/reset on change, same pattern as the chat page
     if (saved) setSupportName(saved);
   }, []);
 

@@ -94,6 +94,7 @@ export default function CountriesPage() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- load/reset on change, same pattern as the chat page
     loadCountries();
   }, [loadCountries]);
 
@@ -104,6 +105,7 @@ export default function CountriesPage() {
 
   useEffect(() => {
     if (selectedId === 'new') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- load/reset on change, same pattern as the chat page
       setDraft(EMPTY_DRAFT);
     } else if (selected) {
       setDraft(countryToDraft(selected));

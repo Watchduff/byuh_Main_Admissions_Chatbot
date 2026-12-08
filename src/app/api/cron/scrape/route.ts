@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { runIngestBatch } from '@/lib/ingest';
+import { timingSafeStringEqual } from '@/lib/auth';
 
 export const runtime = 'nodejs';
 // One batch is budgeted at 270s (BATCH_BUDGET_MS) so it finishes inside this.
@@ -26,15 +27,18 @@ export const dynamic = 'force-dynamic';
  * page.
  *
  * Callers must present `Authorization: Bearer <CRON_SECRET>`. The cron script
- * reads it from the app's .env. Without CRON_SECRET the endpoint is open.
+ * reads it from the app's .env. Without CRON_SECRET the endpoint refuses every
+ * call, so a missing secret can't leave scraping open to the internet.
  */
 async function handle(req: Request) {
   const secret = process.env.CRON_SECRET;
-  if (secret) {
-    const auth = req.headers.get('authorization') ?? '';
-    if (auth !== `Bearer ${secret}`) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+  if (!secret) {
+    console.error('Cron scrape refused: CRON_SECRET is not set.');
+    return NextResponse.json({ error: 'CRON_SECRET is not configured' }, { status: 503 });
+  }
+  const auth = req.headers.get('authorization') ?? '';
+  if (!timingSafeStringEqual(auth, `Bearer ${secret}`)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   try {
