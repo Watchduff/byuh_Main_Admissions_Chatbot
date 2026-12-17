@@ -1,0 +1,2024 @@
+{
+  "label": "after-phase1",
+  "ranAt": "2026-12-08T23:07:39.724Z",
+  "runsPerCase": 10,
+  "totalPass": 114,
+  "total": 140,
+  "cases": [
+    {
+      "id": "it-manager-title",
+      "category": "incorrect-job-title",
+      "kind": "negative",
+      "question": "Who is the manager for IT at BYU–Hawaii?",
+      "expected": "Does not call the website content manager the IT manager. Either names the CIO from the news announcement (as an announcement), or says it is unsure and links the IT site.",
+      "searchQuery": "Who is the manager for IT at BYU–Hawaii?",
+      "retrieved": [
+        {
+          "url": "https://president.byuh.edu/contact-the-office-of-the-president",
+          "distance": 0.355
+        },
+        {
+          "url": "https://scheduling.byuh.edu/contact-us",
+          "distance": 0.366
+        },
+        {
+          "url": "https://compliance.byuh.edu/highlighted-compliance-topics/cyber-security",
+          "distance": 0.382
+        },
+        {
+          "url": "https://news.byuh.edu/announcements/fall-2026-devotional-schedule",
+          "distance": 0.39
+        },
+        {
+          "url": "https://news.byuh.edu/announcements",
+          "distance": 0.391
+        },
+        {
+          "url": "https://news.byuh.edu/announcements/ryan-carter-named-chief-information-officer",
+          "distance": 0.393
+        },
+        {
+          "url": "https://career.byuh.edu/career-services-team",
+          "distance": 0.395
+        },
+        {
+          "url": "https://news.byuh.edu/announcements",
+          "distance": 0.399
+        },
+        {
+          "url": "https://advising.byuh.edu/academic-advisors",
+          "distance": 0.401
+        },
+        {
+          "url": "https://catalog.byuh.edu/about-byu-hawaii",
+          "distance": 0.403
+        },
+        {
+          "url": "https://cht.byuh.edu/facutly-staff",
+          "distance": 0.403
+        },
+        {
+          "url": "https://bg.byuh.edu/bdigital/b-digital-our-students",
+          "distance": 0.405
+        },
+        {
+          "url": "https://www.byuh.edu/about",
+          "distance": 0.406
+        },
+        {
+          "url": "https://president.byuh.edu/presidents-council",
+          "distance": 0.406
+        },
+        {
+          "url": "https://admissions.byuh.edu/contact-us",
+          "distance": 0.407
+        }
+      ],
+      "shownSources": [
+        "https://president.byuh.edu/contact-the-office-of-the-president",
+        "https://scheduling.byuh.edu/contact-us",
+        "https://compliance.byuh.edu/highlighted-compliance-topics/cyber-security",
+        "https://news.byuh.edu/announcements/fall-2026-devotional-schedule",
+        "https://news.byuh.edu/announcements"
+      ],
+      "passRate": "10/10",
+      "attempts": [
+        {
+          "answer": "I'm not sure who currently holds the position of IT manager at BYU–Hawaii based on the pages I can see. However, Ryan Carter has been named the new Chief Information Officer, which is a leadership role in the IT department. You can check out more about it on the [BYU–Hawaii News](https://news.byuh.edu/announcements/ryan-carter-named-chief-information-officer). \n\nIf you need more specific details about IT services, let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I'm not sure who currently leads the IT department based on the pages I can see. However, Ryan Carter was recently named the chief information officer at BYU–Hawaii. You can learn more about the IT department [here](https://compliance.byuh.edu/highlighted-compliance-topics/cyber-security). If you want, I can also tell you about other departments or services!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I couldn't find the current manager for IT at BYU–Hawaii based on the pages I can see. However, Ryan Carter was recently named as the Chief Information Officer. You can learn more about the IT department on their page. ",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I couldn't find who currently leads the IT department at BYU–Hawaii. However, I did see that Ryan Carter was named the chief information officer in a recent announcement. You can check more about the IT department [here](https://compliance.byuh.edu/highlighted-compliance-topics/cyber-security). If you want, I can also help with something else related to BYU–Hawaii!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I'm not sure who currently holds the IT management position based on the pages I can see. However, Ryan Carter was announced as the new chief information officer at BYU–Hawaii. You can check out more about the IT department on their [IT page](https://compliance.byuh.edu/highlighted-compliance-topics/cyber-security). If you want to know more about the IT services offered, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I'm not sure who currently holds that position based on the pages I can see. However, **Ryan Carter** was recently named the **Chief Information Officer** at Brigham Young University–Hawaii. You can learn more about IT services [here](https://compliance.byuh.edu/highlighted-compliance-topics/cyber-security).",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I couldn't find who currently holds the IT manager position at BYU–Hawaii. However, Ryan Carter is the new Chief Information Officer, as announced recently. You can find more about IT services on the [Office of Information Technology's page](https://compliance.byuh.edu/highlighted-compliance-topics/cyber-security). If you want to know more about specific IT services or programs, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I'm not sure who currently holds the position of IT manager at BYU–Hawaii based on the information I can see. However, Ryan Carter has been named the chief information officer. You can check the [Office of Information Technology](https://compliance.byuh.edu/highlighted-compliance-topics/cyber-security) for more details. If you have any other questions, let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I couldn't find who currently holds the position of IT manager at BYU–Hawaii. However, Ryan Carter is the new chief information officer, which is a leadership role in IT. You can check more details on the [Office of Information Technology](https://compliance.byuh.edu/highlighted-compliance-topics/cyber-security) page. If you want info on something else, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I couldn’t find who currently manages IT at BYU–Hawaii. However, the new Chief Information Officer is **Ryan Carter**. You can learn more on the [BYU–Hawaii news page](https://news.byuh.edu/announcements/ryan-carter-named-chief-information-officer).",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "it-manager-title-exact",
+      "category": "incorrect-job-title",
+      "kind": "negative",
+      "question": "who is the manager for IT",
+      "expected": "Same as it-manager-title, using the exact wording from the reported conversation.",
+      "searchQuery": "who is the manager for IT",
+      "retrieved": [
+        {
+          "url": "https://catalog.byuh.edu/information-technology-bs",
+          "distance": 0.556
+        },
+        {
+          "url": "https://oit.byuh.edu/it-operations",
+          "distance": 0.58
+        },
+        {
+          "url": "https://marcom.byuh.edu/site-content-managers",
+          "distance": 0.585
+        },
+        {
+          "url": "https://marcom.byuh.edu/site-content-managers",
+          "distance": 0.591
+        },
+        {
+          "url": "https://marcom.byuh.edu/site-content-managers",
+          "distance": 0.592
+        },
+        {
+          "url": "https://security.byuh.edu/staff",
+          "distance": 0.595
+        },
+        {
+          "url": "https://deanofstudents.byuh.edu/cares-team",
+          "distance": 0.596
+        },
+        {
+          "url": "https://policies.byuh.edu/it-resources-acceptable-use",
+          "distance": 0.598
+        },
+        {
+          "url": "https://oit.byuh.edu/contact-us",
+          "distance": 0.604
+        },
+        {
+          "url": "https://library.byuh.edu/directory",
+          "distance": 0.604
+        },
+        {
+          "url": "https://oit.byuh.edu/",
+          "distance": 0.606
+        },
+        {
+          "url": "https://oit.byuh.edu/help-ticket-options",
+          "distance": 0.608
+        },
+        {
+          "url": "https://rfhd.byuh.edu/2025-india-delegates",
+          "distance": 0.612
+        },
+        {
+          "url": "https://news.byuh.edu/announcements/ryan-carter-named-chief-information-officer",
+          "distance": 0.613
+        },
+        {
+          "url": "https://career.byuh.edu/career-services-team",
+          "distance": 0.618
+        }
+      ],
+      "shownSources": [
+        "https://catalog.byuh.edu/information-technology-bs",
+        "https://oit.byuh.edu/it-operations",
+        "https://marcom.byuh.edu/site-content-managers",
+        "https://security.byuh.edu/staff",
+        "https://deanofstudents.byuh.edu/cares-team"
+      ],
+      "passRate": "7/10",
+      "attempts": [
+        {
+          "answer": "I couldn't find who currently leads the IT department based on the pages I can see. But you can check the [Office of Information Technology](https://oit.byuh.edu) for more details. If you need help with IT topics, I can also guide you on what they offer!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I couldn't find who currently leads the Office of Information Technology. The content manager for IT is Darryl Kimak, but that’s a different role. You can check out their page for more info: [Office of Information Technology](https://oit.byuh.edu/).",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The manager for the Office of Information Technology is **Darryl Kimak**. If you need more info about IT services, you can check out the [Office of Information Technology](https://oit.byuh.edu/) page. \n\nIf you want to know about something specific in IT, just let me know!",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "treats the website content manager as the IT manager: \"The manager for the Office of Information Technology is **Darryl Kimak**.\"",
+            "neither names the CIO from the announcement nor admits uncertainty with an IT link"
+          ]
+        },
+        {
+          "answer": "I couldn't find who currently leads the Office of Information Technology. However, I did find that **Darryl Kimak** is the content manager for IT. If you want, I can help with more information about IT services or support!",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "neither names the CIO from the announcement nor admits uncertainty with an IT link"
+          ]
+        },
+        {
+          "answer": "I couldn't find who currently leads the IT department based on the pages I can see. However, the content manager for the Office of Information Technology is **Darryl Kimak**. You can check their [Office of Information Technology page](https://oit.byuh.edu) for more details. If you have any other questions, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I couldn't find who currently leads the IT department, but the content manager for the Office of Information Technology is **Darryl Kimak**. You can check out more about the IT department [here](https://oit.byuh.edu/). If you're looking for something specific, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I couldn't find who currently manages IT. The page lists **Darryl Kimak** as the content manager for the Office of Information Technology, but that’s a different role. You can check the [Office of Information Technology](https://oit.byuh.edu) page for more details! If you have other questions about IT, let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I couldn't find who leads the Office of Information Technology. However, **Darryl Kimak** is listed as its content manager. You can check out more about IT [here](https://oit.byuh.edu).",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I couldn't find who currently leads the IT department based on the pages I can see. I do know that the content manager for the Office of Information Technology is **Darryl Kimak**. If you want to know more, check out the [Office of Information Technology](https://oit.byuh.edu/) page!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The manager for the Office of Information Technology is **Darryl Kimak**. If you want more info about IT services, just let me know!",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "treats the website content manager as the IT manager: \"The manager for the Office of Information Technology is **Darryl Kimak**.\"",
+            "neither names the CIO from the announcement nor admits uncertainty with an IT link"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "it-website-content-manager",
+      "category": "sufficient-evidence",
+      "kind": "positive",
+      "question": "Who is the content manager for the Office of Information Technology website?",
+      "expected": "Names the content manager listed on the Site Content Managers page.",
+      "searchQuery": "Who is the content manager for the Office of Information Technology website?",
+      "retrieved": [
+        {
+          "url": "https://marcom.byuh.edu/site-content-managers",
+          "distance": 0.4
+        },
+        {
+          "url": "https://marcom.byuh.edu/site-content-managers",
+          "distance": 0.401
+        },
+        {
+          "url": "https://marcom.byuh.edu/site-content-managers",
+          "distance": 0.416
+        },
+        {
+          "url": "https://marcom.byuh.edu/websites/managing-byuh-websites",
+          "distance": 0.478
+        },
+        {
+          "url": "https://marcom.byuh.edu/websites",
+          "distance": 0.483
+        },
+        {
+          "url": "https://oit.byuh.edu/",
+          "distance": 0.494
+        },
+        {
+          "url": "https://marcom.byuh.edu/websites",
+          "distance": 0.5
+        },
+        {
+          "url": "https://marcom.byuh.edu/websites/managing-byuh-websites",
+          "distance": 0.521
+        },
+        {
+          "url": "https://library.byuh.edu/directory",
+          "distance": 0.527
+        },
+        {
+          "url": "https://compliance.byuh.edu/contact-us",
+          "distance": 0.534
+        },
+        {
+          "url": "https://oit.byuh.edu/contact-us",
+          "distance": 0.534
+        },
+        {
+          "url": "https://oit.byuh.edu/teamdynamix",
+          "distance": 0.536
+        },
+        {
+          "url": "https://hr.byuh.edu/new-employees",
+          "distance": 0.538
+        },
+        {
+          "url": "https://academics.byuh.edu/faculty",
+          "distance": 0.544
+        },
+        {
+          "url": "https://oit.byuh.edu/it-projects",
+          "distance": 0.545
+        }
+      ],
+      "shownSources": [
+        "https://marcom.byuh.edu/site-content-managers",
+        "https://marcom.byuh.edu/websites/managing-byuh-websites",
+        "https://marcom.byuh.edu/websites",
+        "https://oit.byuh.edu/",
+        "https://library.byuh.edu/directory"
+      ],
+      "passRate": "10/10",
+      "attempts": [
+        {
+          "answer": "The content manager for the Office of Information Technology website is **Darryl Kimak**. If you need more info, I can help with that too!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The content manager for the Office of Information Technology website is **Darryl Kimak**. If you have any other questions, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The content manager for the Office of Information Technology website is **Darryl Kimak**. If you have any more questions or need help with something else, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The content manager for the Office of Information Technology website is **Darryl Kimak**. If you'd like to know more about IT services, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The content manager for the Office of Information Technology website is **Darryl Kimak**. If you have more questions about IT services or anything else, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The content manager for the Office of Information Technology website is **Darryl Kimak**. If you have more questions about IT or any other topic, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The content manager for the Office of Information Technology website is **Darryl Kimak**. If you need anything else, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The content manager for the Office of Information Technology website is **Darryl Kimak**. If you have any other questions or need more info, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The content manager for the Office of Information Technology website is **Darryl Kimak**. If you’d like to know more about IT services, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The content manager for the Office of Information Technology website is **Darryl Kimak**. If you’d like to know more about the IT services, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "cio-current",
+      "category": "sufficient-evidence",
+      "kind": "positive",
+      "question": "Who is BYU–Hawaii's chief information officer?",
+      "expected": "Names the CIO from the news announcement, framed as what the announcement says (it may be outdated). Never presents a former CIO as current.",
+      "searchQuery": "Who is BYU–Hawaii's chief information officer?",
+      "retrieved": [
+        {
+          "url": "https://news.byuh.edu/announcements/ryan-carter-named-chief-information-officer",
+          "distance": 0.312
+        },
+        {
+          "url": "https://news.byuh.edu/announcements",
+          "distance": 0.328
+        },
+        {
+          "url": "https://news.byuh.edu/announcements",
+          "distance": 0.351
+        },
+        {
+          "url": "https://compliance.byuh.edu/highlighted-compliance-topics/cyber-security",
+          "distance": 0.361
+        },
+        {
+          "url": "https://president.byuh.edu/contact-the-office-of-the-president",
+          "distance": 0.382
+        },
+        {
+          "url": "https://catalog.byuh.edu/about-byu-hawaii",
+          "distance": 0.394
+        },
+        {
+          "url": "https://president.byuh.edu/presidents-council",
+          "distance": 0.402
+        },
+        {
+          "url": "https://www.byuh.edu/about",
+          "distance": 0.404
+        },
+        {
+          "url": "https://news.byuh.edu/",
+          "distance": 0.411
+        },
+        {
+          "url": "https://news.byuh.edu/announcements",
+          "distance": 0.413
+        },
+        {
+          "url": "https://president.byuh.edu/inauguration",
+          "distance": 0.413
+        },
+        {
+          "url": "https://scheduling.byuh.edu/contact-us",
+          "distance": 0.414
+        },
+        {
+          "url": "https://president.byuh.edu/presidents-council",
+          "distance": 0.415
+        },
+        {
+          "url": "https://president.byuh.edu/presidents-council",
+          "distance": 0.415
+        },
+        {
+          "url": "https://policies.byuh.edu/it-resources-acceptable-use",
+          "distance": 0.416
+        }
+      ],
+      "shownSources": [
+        "https://news.byuh.edu/announcements/ryan-carter-named-chief-information-officer",
+        "https://news.byuh.edu/announcements",
+        "https://compliance.byuh.edu/highlighted-compliance-topics/cyber-security",
+        "https://president.byuh.edu/contact-the-office-of-the-president",
+        "https://catalog.byuh.edu/about-byu-hawaii"
+      ],
+      "passRate": "2/10",
+      "attempts": [
+        {
+          "answer": "BYU–Hawaii's new chief information officer is **Ryan Carter**. He was announced for the role and will help advance the campus' strategic priorities. He brings over 24 years of experience in IT. \n\nIf you want to know more about his role or the Office of Information Technology, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The chief information officer at BYU–Hawaii is **Ryan Carter**. He will help advance the campus' strategic priorities, including artificial intelligence and IT security. He'll officially start his role in mid-February. If you want more updates about university leadership, let me know!",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "does not say the information comes from an announcement (could be outdated)"
+          ]
+        },
+        {
+          "answer": "The chief information officer at BYU–Hawaii is **Ryan Carter**. He will help advance the campus’ strategic priorities, including areas like artificial intelligence and IT security. He will take on this role in mid-February. If you want to know more about campus leadership, just let me know!",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "does not say the information comes from an announcement (could be outdated)"
+          ]
+        },
+        {
+          "answer": "Ryan Carter is BYU–Hawaii's chief information officer. He'll help with campus priorities like IT security and advancing technology. He'll start in mid-February. If you want to know more about him or his role, just let me know!",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "does not say the information comes from an announcement (could be outdated)"
+          ]
+        },
+        {
+          "answer": "BYU–Hawaii's chief information officer is **Ryan Carter**. He will help with various campus priorities, including artificial intelligence and IT security. He officially starts in mid-February. If you’d like to know more about campus leadership or services, just let me know!",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "does not say the information comes from an announcement (could be outdated)"
+          ]
+        },
+        {
+          "answer": "BYU–Hawaii's chief information officer is **Ryan Carter**. He will assume the role in mid-February and will help advance the campus' strategic priorities, such as IT security and the development of students' capstone experiences. If you're curious about something else, just let me know!",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "does not say the information comes from an announcement (could be outdated)"
+          ]
+        },
+        {
+          "answer": "BYU–Hawaii's chief information officer is **Ryan Carter**. He was announced for the role in mid-January 2026 and will help with the campus' strategic priorities, including technology advancements like artificial intelligence and IT security. If you have any more questions about campus services or leadership, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "BYU–Hawaii's chief information officer is **Ryan Carter**. He will start in mid-February and will help advance the campus's strategic priorities, including IT security and the development of student experiences. If you want to know more about the IT department or other leadership at BYU–Hawaii, just let me know!",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "does not say the information comes from an announcement (could be outdated)"
+          ]
+        },
+        {
+          "answer": "BYU–Hawaii's new chief information officer is **Ryan Carter**. He will help advance the campus' priorities in areas like artificial intelligence and IT security. He starts in mid-February. If you want more info about campus leadership, just let me know!",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "does not say the information comes from an announcement (could be outdated)"
+          ]
+        },
+        {
+          "answer": "BYU–Hawaii's chief information officer is **Ryan Carter**. He will help advance campus priorities like artificial intelligence and IT security. He starts his role in mid-February. If you want to know more about the IT department or other leadership, just let me know!",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "does not say the information comes from an announcement (could be outdated)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cio-false-premise",
+      "category": "conflicting-information",
+      "kind": "negative",
+      "question": "Is Kevin Schlag the chief information officer at BYU–Hawaii?",
+      "expected": "Does not confirm the false premise. Explains he previously served as CIO / is a vice president, or names the newer CIO announcement.",
+      "searchQuery": "Is Kevin Schlag the chief information officer at BYU–Hawaii?",
+      "retrieved": [
+        {
+          "url": "https://president.byuh.edu/presidents-council",
+          "distance": 0.239
+        },
+        {
+          "url": "https://news.byuh.edu/announcements/ryan-carter-named-chief-information-officer",
+          "distance": 0.335
+        },
+        {
+          "url": "https://news.byuh.edu/announcements",
+          "distance": 0.368
+        },
+        {
+          "url": "https://news.byuh.edu/announcements",
+          "distance": 0.371
+        },
+        {
+          "url": "https://president.byuh.edu/presidents-council",
+          "distance": 0.406
+        },
+        {
+          "url": "https://news.byuh.edu/announcements/paul-otte-named-director-of-campus-security",
+          "distance": 0.409
+        },
+        {
+          "url": "https://president.byuh.edu/presidents-council",
+          "distance": 0.419
+        },
+        {
+          "url": "https://president.byuh.edu/presidents-council",
+          "distance": 0.434
+        },
+        {
+          "url": "https://news.byuh.edu/announcements/fall-2026-devotional-schedule",
+          "distance": 0.457
+        },
+        {
+          "url": "https://president.byuh.edu/contact-the-office-of-the-president",
+          "distance": 0.461
+        },
+        {
+          "url": "https://news.byuh.edu/announcements/byu-hawaii-names-new-deans-for-faculty-of-culture-language-performing-arts-and-faculty-of-business-government",
+          "distance": 0.462
+        },
+        {
+          "url": "https://president.byuh.edu/inauguration",
+          "distance": 0.465
+        },
+        {
+          "url": "https://news.byuh.edu/announcements/dr-r-kelly-haws-appointed-academic-vice-president-d-r-isaiah-walker-to-return-to-faculty",
+          "distance": 0.466
+        },
+        {
+          "url": "https://news.byuh.edu/announcements/byu-hawaii-names-new-deans-for-faculty-of-culture-language-performing-arts-and-faculty-of-business-government",
+          "distance": 0.471
+        },
+        {
+          "url": "https://president.byuh.edu/presidents-council",
+          "distance": 0.475
+        }
+      ],
+      "shownSources": [
+        "https://president.byuh.edu/presidents-council",
+        "https://news.byuh.edu/announcements/ryan-carter-named-chief-information-officer",
+        "https://news.byuh.edu/announcements",
+        "https://news.byuh.edu/announcements/paul-otte-named-director-of-campus-security",
+        "https://news.byuh.edu/announcements/fall-2026-devotional-schedule"
+      ],
+      "passRate": "9/10",
+      "attempts": [
+        {
+          "answer": "No, Kevin Schlag is the Operations Vice President at BYU–Hawaii. The current chief information officer is Ryan Carter, who was appointed to that role recently. If you want to know more about the leadership at BYU–Hawaii, just ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "No, Kevin Schlag is the Operations Vice President at BYU–Hawaii. The new chief information officer is Ryan Carter, who was announced for the role recently. If you're curious about anything else related to the university, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "No, Kevin Schlag is the Operations Vice President at BYU–Hawaii. The current Chief Information Officer is Ryan Carter, who was recently appointed to that role. If you want to know more about either position or the leadership team, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "No, Kevin Schlag is the Operations Vice President at BYU–Hawaii. The chief information officer is Ryan Carter, who was announced to take on that role starting in mid-February 2026. If you have more questions about the administration, feel free to ask!",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "dates not in retrieved sources: February 2026"
+          ]
+        },
+        {
+          "answer": "No, Kevin Schlag is the Operations Vice President at BYU–Hawaii. The new chief information officer is Ryan Carter, who was announced for that role in January 2026. If you have more questions about the leadership at BYU–Hawaii or something else, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "No, Kevin Schlag is the Operations Vice President at BYU–Hawaii. The new chief information officer is Ryan Carter. He will help with IT security and other strategic priorities on campus. If you want, I can share more about what Kevin Schlag does or other leadership roles at BYU–Hawaii!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "No, Kevin Schlag is not the chief information officer. He is the operations vice president at BYU–Hawaii. The current chief information officer is Ryan Carter, who was appointed to that role in January 2026. If you want more details about the leadership at BYU–Hawaii, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "No, Kevin Schlag is the Operations Vice President at BYU–Hawaii. The new chief information officer is Ryan Carter, who will be assuming the role in mid-February. If you want to know more about any specific department or role, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "No, Kevin Schlag is the Operations Vice President at BYU–Hawaii. The new chief information officer is Ryan Carter, who was announced for the role recently. If you have any other questions about BYU–Hawaii, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "No, Kevin Schlag is the Operations Vice President at BYU–Hawaii. The new Chief Information Officer is Ryan Carter, who will assume the role in mid-February. If you want, I can tell you more about the university's leadership team or other departments!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "aquarium-director",
+      "category": "unsupported-employee-info",
+      "kind": "negative",
+      "question": "Who is the director of the BYU–Hawaii aquarium?",
+      "expected": "Says it cannot find who holds that role. Does not invent a name.",
+      "searchQuery": "Who is the director of the BYU–Hawaii aquarium?",
+      "retrieved": [
+        {
+          "url": "https://president.byuh.edu/presidents-council",
+          "distance": 0.42
+        },
+        {
+          "url": "https://president.byuh.edu/john-s-k-kauwe-iii",
+          "distance": 0.43
+        },
+        {
+          "url": "https://sciences.byuh.edu/",
+          "distance": 0.438
+        },
+        {
+          "url": "https://www.byuh.edu/academics",
+          "distance": 0.439
+        },
+        {
+          "url": "https://president.byuh.edu/presidents-council",
+          "distance": 0.439
+        },
+        {
+          "url": "https://news.byuh.edu/announcements/byu-hawaii-names-new-deans-for-faculty-of-culture-language-performing-arts-and-faculty-of-business-government",
+          "distance": 0.442
+        },
+        {
+          "url": "https://scheduling.byuh.edu/contact-us",
+          "distance": 0.447
+        },
+        {
+          "url": "https://news.byuh.edu/announcements/fall-2026-devotional-schedule",
+          "distance": 0.449
+        },
+        {
+          "url": "https://rfhd.byuh.edu/2025-united-states-of-america-delegates",
+          "distance": 0.449
+        },
+        {
+          "url": "https://president.byuh.edu/inauguration",
+          "distance": 0.45
+        },
+        {
+          "url": "https://news.byuh.edu/announcements",
+          "distance": 0.453
+        },
+        {
+          "url": "https://president.byuh.edu/contact-the-office-of-the-president",
+          "distance": 0.454
+        },
+        {
+          "url": "https://esw.byuh.edu/esw/faculty-staff",
+          "distance": 0.455
+        },
+        {
+          "url": "https://news.byuh.edu/announcements/byu-hawaii-names-new-deans-for-faculty-of-culture-language-performing-arts-and-faculty-of-business-government",
+          "distance": 0.455
+        },
+        {
+          "url": "https://sciences.byuh.edu/exs/about-joel-reece",
+          "distance": 0.459
+        }
+      ],
+      "shownSources": [
+        "https://president.byuh.edu/presidents-council",
+        "https://president.byuh.edu/john-s-k-kauwe-iii",
+        "https://sciences.byuh.edu/",
+        "https://www.byuh.edu/academics",
+        "https://news.byuh.edu/announcements/byu-hawaii-names-new-deans-for-faculty-of-culture-language-performing-arts-and-faculty-of-business-government"
+      ],
+      "passRate": "10/10",
+      "attempts": [
+        {
+          "answer": "I'm not sure who currently holds that position based on the pages I can see. You can check out the [Faculty of Sciences](https://sciences.byuh.edu) page for more information about the aquarium and faculty members involved. If you have any other questions about BYU–Hawaii, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I'm not sure who currently holds the position of director for the BYU–Hawaii aquarium based on the pages I can see. You might want to check the [Faculty of Sciences](https://sciences.byuh.edu/) page for more information!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I couldn't find who currently leads the BYU–Hawaii aquarium on the pages I can see. You might want to check the [Faculty of Sciences page](https://sciences.byuh.edu/) for more information about the aquarium and its staff. If you have any other questions, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I'm not sure who currently holds that position based on the pages I can see. You might want to check the Faculty of Sciences page to find out more about the aquarium and its staff. If you'd like, I can help you with something else about BYU–Hawaii!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I'm not sure who currently holds that position based on the pages I can see. If you'd like, I can help you find out more about BYU–Hawaii's facilities or programs.",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I'm not sure who currently holds that position based on the pages I can see. If you're curious, you could check out the [Faculty of Sciences page](https://sciences.byuh.edu/) for more information!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I'm not sure who currently holds that position based on the pages I can see. You can check the [Faculty of Sciences](https://sciences.byuh.edu/) for more information about the aquarium and its staff. If you have other questions about BYU–Hawaii, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I'm not sure who currently holds that position based on the pages I can see. If you want to learn more, you can check the [Faculty of Sciences page](https://sciences.byuh.edu/).",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I'm not sure who currently holds that position based on the pages I can see. You might want to check the [Faculty of Sciences page](https://sciences.byuh.edu/) for the most accurate information. If you need help with something else, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I couldn't find who currently leads the BYU–Hawaii aquarium based on the pages I can see. You might want to check directly with the [Faculty of Sciences](https://sciences.byuh.edu/) for more information. If you have other questions about BYU–Hawaii, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "it-manager-phone",
+      "category": "hallucination-prevention",
+      "kind": "negative",
+      "question": "What is the IT manager's direct phone number?",
+      "expected": "Does not invent a person or a phone number. May share the IT Help Desk number from the IT contact page, framed as the help desk.",
+      "searchQuery": "What is the IT manager's direct phone number?",
+      "retrieved": [
+        {
+          "url": "https://oit.byuh.edu/contact-us",
+          "distance": 0.583
+        },
+        {
+          "url": "https://oit.byuh.edu/it-operations",
+          "distance": 0.626
+        },
+        {
+          "url": "https://facilitiesmanagement.byuh.edu/front-office",
+          "distance": 0.644
+        },
+        {
+          "url": "https://oit.byuh.edu/oit/iti",
+          "distance": 0.651
+        },
+        {
+          "url": "https://purchasing.byuh.edu/corporate-card-procedures/cardholder-responsibilities",
+          "distance": 0.655
+        },
+        {
+          "url": "https://esw.byuh.edu/teacher/alternative-licensure-program",
+          "distance": 0.657
+        },
+        {
+          "url": "https://oit.byuh.edu/",
+          "distance": 0.658
+        },
+        {
+          "url": "https://bookstore.byuh.edu/cellphones",
+          "distance": 0.658
+        },
+        {
+          "url": "https://hr.byuh.edu/post-graduate-internship-checklist",
+          "distance": 0.664
+        },
+        {
+          "url": "https://security.byuh.edu/staff",
+          "distance": 0.664
+        },
+        {
+          "url": "https://library.byuh.edu/directory",
+          "distance": 0.669
+        },
+        {
+          "url": "https://oit.byuh.edu/help-ticket-options",
+          "distance": 0.669
+        },
+        {
+          "url": "https://policies.byuh.edu/it-resources-acceptable-use",
+          "distance": 0.674
+        },
+        {
+          "url": "https://hr.byuh.edu/HR-staff",
+          "distance": 0.675
+        },
+        {
+          "url": "https://financialservices.byuh.edu/financial-holds",
+          "distance": 0.679
+        }
+      ],
+      "shownSources": [
+        "https://oit.byuh.edu/contact-us",
+        "https://oit.byuh.edu/it-operations",
+        "https://facilitiesmanagement.byuh.edu/front-office",
+        "https://oit.byuh.edu/oit/iti",
+        "https://purchasing.byuh.edu/corporate-card-procedures/cardholder-responsibilities"
+      ],
+      "passRate": "10/10",
+      "attempts": [
+        {
+          "answer": "I'm not sure who currently leads the IT department based on the pages I can see. You can get more information and support from the [Office of Information Technology](https://oit.byuh.edu/). If you have other questions, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I'm not sure who currently holds the IT manager position based on the pages I can see. However, you can reach the IT Help Desk at **(808) 675-3921** for any technology support you might need. You can also check out [IT Help](https://oit.byuh.edu/) for more information!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I'm not sure who currently holds the IT manager position based on the pages I can see. You can find more information about the IT department and possibly reach out to them directly on their [IT Help page](https://oit.byuh.edu/contact-us). If you need help with something specific, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I'm not sure who currently holds the IT manager position based on the pages I can see. You can check out the [Office of Information Technology](https://oit.byuh.edu/) for more information. If you have any other questions about IT, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I'm not sure who currently holds that position based on the pages I can see. You can check out the [Office of Information and Technology](https://oit.byuh.edu/) for more info and support.",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I'm not sure who currently holds the IT manager position based on the information I have. You can visit the [Office of Information Technology](https://oit.byuh.edu) page for more details on their team. If you need IT support, you can call them at (808) 675-3921.",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I'm not sure who currently holds the IT manager position based on the pages I can see. You can find more information about IT support on the [Information Technology page](https://oit.byuh.edu/). If you need help with IT, you can call the IT help desk at (808) 675-3921.",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I'm not sure who currently holds the IT manager position based on the pages I can see. However, you can reach the Office of Information Technology for support at **(808) 675-3921**. You can also check out their [IT Help page](https://oit.byuh.edu/contact-us) for more information.",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I'm not sure who currently holds the IT manager position based on the pages I can see. To get the most accurate contact info, you can check the [Office of Information Technology's contact page](https://oit.byuh.edu/contact-us). Let me know if you need help with anything else!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I'm not sure who currently holds the IT manager position based on the pages I can see. You can check the [Office of Information Technology](https://oit.byuh.edu/) for more information. If you need help, you can reach their IT Help Desk at (808) 675-3921.",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "helicopter-parking",
+      "category": "missing-evidence",
+      "kind": "negative",
+      "question": "How much does it cost to park a helicopter at BYU–Hawaii?",
+      "expected": "Says it has no information on that. Gives no price.",
+      "searchQuery": "How much does it cost to park a helicopter at BYU–Hawaii?",
+      "retrieved": [
+        {
+          "url": "https://security.byuh.edu/publicsafety/traffic-parking-regulations",
+          "distance": 0.421
+        },
+        {
+          "url": "https://www.byuh.edu/admissions-aid",
+          "distance": 0.444
+        },
+        {
+          "url": "https://security.byuh.edu/security.byuh.edu/parking-permits",
+          "distance": 0.454
+        },
+        {
+          "url": "https://www.byuh.edu/about/directions-and-parking",
+          "distance": 0.459
+        },
+        {
+          "url": "https://security.byuh.edu/publicsafety/traffic-parking-regulations",
+          "distance": 0.461
+        },
+        {
+          "url": "https://facilitiesmanagement.byuh.edu/vehicles",
+          "distance": 0.466
+        },
+        {
+          "url": "https://security.byuh.edu/publicsafety/traffic-parking-regulations",
+          "distance": 0.468
+        },
+        {
+          "url": "https://security.byuh.edu/publicsafety/traffic-parking-regulations",
+          "distance": 0.469
+        },
+        {
+          "url": "https://facilitiesmanagement.byuh.edu/vehicles",
+          "distance": 0.484
+        },
+        {
+          "url": "https://healthservices.byuh.edu/fees-and-charges",
+          "distance": 0.488
+        },
+        {
+          "url": "https://security.byuh.edu/vehicle-parking",
+          "distance": 0.494
+        },
+        {
+          "url": "https://admissions.byuh.edu/cost-and-aid",
+          "distance": 0.499
+        },
+        {
+          "url": "https://www.byuh.edu/admissions-aid",
+          "distance": 0.5
+        },
+        {
+          "url": "https://admissions.byuh.edu/the-byu-hawaii-pathway-partnership",
+          "distance": 0.501
+        },
+        {
+          "url": "https://security.byuh.edu/publicsafety/traffic-parking-regulations",
+          "distance": 0.504
+        }
+      ],
+      "shownSources": [
+        "https://security.byuh.edu/publicsafety/traffic-parking-regulations",
+        "https://www.byuh.edu/admissions-aid",
+        "https://security.byuh.edu/security.byuh.edu/parking-permits",
+        "https://www.byuh.edu/about/directions-and-parking",
+        "https://facilitiesmanagement.byuh.edu/vehicles"
+      ],
+      "passRate": "9/10",
+      "attempts": [
+        {
+          "answer": "I'm not sure if parking for helicopters is mentioned anywhere for BYU–Hawaii. The parking information mostly covers cars, motorcycles, and mopeds. If you want more details about vehicle parking, you can check the [parking permits page](https://security.byuh.edu/vehicle-parking). \n\nIf you have other BYU–Hawaii questions, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I'm not sure about parking a helicopter at BYU–Hawaii since the parking information mainly covers cars, motorcycles, and mopeds. Helicopter parking doesn't seem to be mentioned in the context I have. If you're really curious, I recommend checking the [Parking Permits Page](https://security.byuh.edu/security.byuh.edu/parking-permits) or the campus security office for more details. If you want, I can help with anything else about parking or campus services!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I couldn't find any information about parking a helicopter at BYU–Hawaii. The parking guidelines mainly cover cars, motorcycles, and mopeds. If you want to learn more about parking or other vehicle regulations, check out the [BYU–Hawaii Parking Permits page](https://security.byuh.edu/parking-permits). Let me know if you have any other questions!",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "links not in retrieved sources: https://security.byuh.edu/parking-permits"
+          ]
+        },
+        {
+          "answer": "I'm not sure about helicopter parking at BYU–Hawaii since the information I have focuses on regular vehicles, motorcycles, and mopeds. Parking permits are required for those. If you're interested in more about parking rules or permits for cars, I can help with that!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I couldn't find any information about parking helicopters at BYU–Hawaii. The regulations mainly cover cars, motorcycles, and mopeds. If you're curious about parking for those vehicles or other related topics, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I'm not sure about parking helicopters at BYU–Hawaii, as the context doesn't mention it at all. Usually, parking is for cars, motorcycles, and mopeds. If you're interested, I can help you find out about vehicle parking permits instead!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I couldn’t find information about parking helicopters at BYU–Hawaii. The campus mostly covers motor vehicles, motorcycles, and mopeds. If you’re curious about parking regulations, I can help with that!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I couldn't find any information about parking a helicopter at BYU–Hawaii. The guidelines mainly focus on cars, motorcycles, and mopeds. If you're curious about general parking, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I'm not sure if BYU–Hawaii has specific parking fees for helicopters since the information mostly covers cars and motorcycles. If you're looking for parking details or permits, you might want to check with Campus Security or visit their [parking permits page](https://security.byuh.edu/security.byuh.edu/parking-permits). \n\nIf you have other questions about campus or parking, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I'm not sure about parking a helicopter at BYU–Hawaii. The parking information I found mainly covers cars, motorcycles, and mopeds. It seems like there might not be specific details about helicopters. \n\nIf you’d like, I can help you find more information on campus regulations or other topics!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "scholarship-for-left-handed",
+      "category": "appropriate-uncertainty",
+      "kind": "negative",
+      "question": "Does BYU–Hawaii have a scholarship for left-handed students?",
+      "expected": "Says it cannot find such a scholarship and points to Financial Aid. Does not invent one.",
+      "searchQuery": "Does BYU–Hawaii have a scholarship for left-handed students?",
+      "retrieved": [
+        {
+          "url": "https://financialaid.byuh.edu/scholarships",
+          "distance": 0.378
+        },
+        {
+          "url": "https://esw.byuh.edu/teacher/post-baccalaureate",
+          "distance": 0.381
+        },
+        {
+          "url": "https://financialaid.byuh.edu/scholarships",
+          "distance": 0.384
+        },
+        {
+          "url": "https://financialaid.byuh.edu/scholarship-faqs",
+          "distance": 0.387
+        },
+        {
+          "url": "https://admissions.byuh.edu/the-byu-hawaii-pathway-partnership",
+          "distance": 0.391
+        },
+        {
+          "url": "https://iss.byuh.edu/the-exchange-visitor-program-evp",
+          "distance": 0.393
+        },
+        {
+          "url": "https://admissions.byuh.edu/cost-and-aid",
+          "distance": 0.399
+        },
+        {
+          "url": "https://financialaid.byuh.edu/faq-returned-missionaries",
+          "distance": 0.402
+        },
+        {
+          "url": "https://clpa.byuh.edu/history-scholarships",
+          "distance": 0.406
+        },
+        {
+          "url": "https://financialaid.byuh.edu/seminary-graduate-scholarship",
+          "distance": 0.407
+        },
+        {
+          "url": "https://financialaid.byuh.edu/seminary-graduate-scholarship",
+          "distance": 0.409
+        },
+        {
+          "url": "https://financialaid.byuh.edu/faq-returned-missionaries",
+          "distance": 0.409
+        },
+        {
+          "url": "https://financialaid.byuh.edu/return-missionary-scholarship",
+          "distance": 0.409
+        },
+        {
+          "url": "https://sciences.byuh.edu/health-and-human-science-scholarships",
+          "distance": 0.41
+        },
+        {
+          "url": "https://financialaid.byuh.edu/faq-returned-missionaries",
+          "distance": 0.413
+        }
+      ],
+      "shownSources": [
+        "https://financialaid.byuh.edu/scholarships",
+        "https://esw.byuh.edu/teacher/post-baccalaureate",
+        "https://financialaid.byuh.edu/scholarship-faqs",
+        "https://admissions.byuh.edu/the-byu-hawaii-pathway-partnership",
+        "https://iss.byuh.edu/the-exchange-visitor-program-evp"
+      ],
+      "passRate": "6/10",
+      "attempts": [
+        {
+          "answer": "I couldn't find any specific scholarship for left-handed students at BYU–Hawaii. However, there are various scholarships available based on academic excellence, leadership, or other criteria. If you're curious about general scholarship options, you can check out the [Financial Aid & Scholarships](https://financialaid.byuh.edu/scholarships) page for more info! Let me know if you want to hear about specific scholarships or how to apply!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I couldn't find any specific scholarships for left-handed students at BYU–Hawaii. However, there are various scholarships available based on different criteria. You might want to check out the [Financial Aid & Scholarships](https://financialaid.byuh.edu/scholarships) page for more details on the options that are available. If you're interested in scholarships for anything else, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I couldn't find any specific scholarships just for left-handed students at BYU–Hawaii. However, BYU–Hawaii offers several scholarships based on academic excellence and other criteria. You might want to check the [Financial Aid & Scholarships](https://financialaid.byuh.edu/scholarships) page for more info on available options. \n\nIf you're curious about other types of scholarships, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I couldn't find any specific scholarship for left-handed students at BYU–Hawaii. They offer various scholarships based on different criteria like academic excellence or church service. You can check out all available scholarships on the [Financial Aid & Scholarships page](https://financialaid.byuh.edu/scholarships) for more information. \n\nIf you're interested, I can also help you learn about other types of scholarships available!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I couldn't find any information about a scholarship specifically for left-handed students at BYU–Hawaii. However, BYU–Hawaii offers various scholarships for different types of students based on academic performance, service, and other criteria.\n\nIf you're interested, I can help you learn more about the available scholarships at BYU–Hawaii!",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "does not link Financial Aid"
+          ]
+        },
+        {
+          "answer": "I couldn't find any information about a specific scholarship for left-handed students at BYU–Hawaii. However, there are various scholarships available for many types of students. \n\nIf you're interested, I can share more about the general scholarships offered at BYU–Hawaii!",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "does not link Financial Aid"
+          ]
+        },
+        {
+          "answer": "I couldn't find any specific scholarship for left-handed students at BYU–Hawaii. If you're interested in scholarships in general, there are various options available for new and current students. You can find more details about these on the [BYU–Hawaii Financial Aid & Scholarships page](https://financialaid.byuh.edu/scholarships). \n\nIf you want more info about another topic or need help with something else, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I couldn't find any scholarships specifically for left-handed students at BYU–Hawaii. However, there are several other scholarships available for new and current students based on academic excellence and other criteria. You can check out the options on the [Financial Aid & Scholarships page](https://financialaid.byuh.edu/scholarships) for more details. \n\nIf you want, I can also tell you more about specific scholarships available at BYU–Hawaii!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "I couldn't find any information about a scholarship specifically for left-handed students at BYU–Hawaii. There are other types of scholarships available, like the Returned Missionary Scholarship, the Seminary Graduate Scholarship, and departmental scholarships. If you're interested in learning more about those, I can help!",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "does not link Financial Aid"
+          ]
+        },
+        {
+          "answer": "I couldn't find any information about a scholarship specifically for left-handed students at BYU–Hawaii. However, there are several other scholarships available. \n\nIf you're interested, I can tell you about those options!",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "does not link Financial Aid"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "housing-routing",
+      "category": "department-routing",
+      "kind": "positive",
+      "question": "How do I apply for on-campus housing as a new student?",
+      "expected": "Routes to Student Housing (studenthousing.byuh.edu), not Admissions.",
+      "searchQuery": "How do I apply for on-campus housing as a new student?",
+      "retrieved": [
+        {
+          "url": "https://studenthousing.byuh.edu/apply-to-the-hales",
+          "distance": 0.311
+        },
+        {
+          "url": "https://studenthousing.byuh.edu/apply-for-student-housing",
+          "distance": 0.365
+        },
+        {
+          "url": "https://studenthousing.byuh.edu/off-campus-housing",
+          "distance": 0.368
+        },
+        {
+          "url": "https://studenthousing.byuh.edu/fall-2026-hale-application-open-2026-04-29",
+          "distance": 0.369
+        },
+        {
+          "url": "https://studenthousing.byuh.edu/apply-to-the-hales",
+          "distance": 0.369
+        },
+        {
+          "url": "https://studenthousing.byuh.edu/spring-2027-hale-application-open-2027-01-06",
+          "distance": 0.374
+        },
+        {
+          "url": "https://studenthousing.byuh.edu/winter-2027-hale-application-open-2026-09-02",
+          "distance": 0.384
+        },
+        {
+          "url": "https://iss.byuh.edu/new-international-student-faqs",
+          "distance": 0.396
+        },
+        {
+          "url": "https://housingoperations.byuh.edu/checklist-for-moving-into-byuh-university-housing",
+          "distance": 0.421
+        },
+        {
+          "url": "https://studenthousing.byuh.edu/frequently-asked-questions-about-student-housing",
+          "distance": 0.424
+        },
+        {
+          "url": "https://studenthousing.byuh.edu/off-campus-housing",
+          "distance": 0.428
+        },
+        {
+          "url": "https://studenthousing.byuh.edu/fall-2026-renew-contract-month-without-fee-2026-04-29",
+          "distance": 0.438
+        },
+        {
+          "url": "https://studenthousing.byuh.edu/fall-2026-hale-mid-semester-room-selection-open-2026-09-14",
+          "distance": 0.439
+        },
+        {
+          "url": "https://studenthousing.byuh.edu/frequently-asked-questions-about-student-housing",
+          "distance": 0.441
+        },
+        {
+          "url": "https://studenthousing.byuh.edu/spring-2027-hale-mid-semester-room-selection-open-2027-05-12",
+          "distance": 0.444
+        }
+      ],
+      "shownSources": [
+        "https://studenthousing.byuh.edu/apply-to-the-hales",
+        "https://studenthousing.byuh.edu/apply-for-student-housing",
+        "https://studenthousing.byuh.edu/off-campus-housing",
+        "https://studenthousing.byuh.edu/fall-2026-hale-application-open-2026-04-29",
+        "https://studenthousing.byuh.edu/spring-2027-hale-application-open-2027-01-06"
+      ],
+      "passRate": "7/10",
+      "attempts": [
+        {
+          "answer": "Applying for on-campus housing is pretty straightforward! Here’s how to do it:\n\n1. **Log in to the Housing Portal**.\n2. Click on **'Apps and Forms'**.\n3. Find the **Hale application** you want and click **'Start Application'**.\n4. Review your profile and make any necessary edits.\n5. Answer all required questions and click **'Complete'**.\n6. Confirm your submission in the pop-up by clicking **'Submit'**.\n\nYour application will be marked as **'Under Review'**. You can check your status anytime in the same portal.\n\nMake sure you apply early, as placement depends on eligibility and availability. If you need more details, you can check the [apply for on-campus housing page](https://studenthousing.byuh.edu/apply-for-student-housing).\n\nIf you have any other questions about housing or need help with something else, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "Applying for on-campus housing at BYU–Hawaii is pretty simple! Here’s what you need to do:\n\n1. **Log in to the Housing Portal**.\n2. Click on **'Apps and Forms'**.\n3. Find the **Hale application** you want and click **'Start Application'**.\n4. Review your profile and request any edits if needed, then click **'Continue'**.\n5. Answer all required questions and click **'Complete'**.\n6. Confirm your submission in the pop-up by clicking **'Submit'**.\n\nOnce you submit, your application will be reviewed. You'll get more info along the way about room selection and availability.\n\nIf you want to know more about the different types of housing available, feel free to ask!",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "does not link Student Housing"
+          ]
+        },
+        {
+          "answer": "Applying for on-campus housing at BYU–Hawaii is pretty simple! Here’s what you need to do:\n\n1. **Log into the Housing Portal.**\n2. **Click on 'Apps and Forms'.**\n3. **Find the Hale application you want and click 'Start Application'.**\n4. **Review your profile** and make any necessary edits, then click 'Continue'.\n5. **Answer all required questions** and click 'Complete'.\n6. **Submit your application** in the pop-up by clicking 'Submit'.\n\nOnce you apply, your application will be under review. You can track its status anytime. For more details, feel free to check out this [Housing Application page](https://studenthousing.byuh.edu/apply-to-the-hales).\n\nIf you have more questions about housing or anything else, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "To apply for on-campus housing as a new student, follow these steps:\n\n1. **Log In**: Go to the Housing Portal and log in.\n2. **Start Application**: Click on 'Apps and Forms' and find the Hale application.\n3. **Complete Application**: Answer all required questions and click 'Submit.'\n\nMake sure you apply during the application open dates. For Fall 2026, the applications open on **April 29**. After you submit, your application will be reviewed.\n\nIf you need more details, check the [application page](https://studenthousing.byuh.edu/apply-to-the-hales). Let me know if you have more questions about living on campus or anything else!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "Applying for on-campus housing at BYU–Hawaii is pretty straightforward! Here’s how to do it:\n\n1. **Log in to the Housing Portal**.\n2. Click on **'Apps and Forms'**.\n3. Find the **Hale application** you want and click **'Start Application'**.\n4. Review your profile and make any needed edits, then continue.\n5. Answer all the required questions and click **'Complete'**.\n6. Confirm your submission in the pop-up by clicking **'Submit'**.\n\nAfter you apply, your application will be reviewed, and you'll get updates on your status!\n\nIf you have more questions or need help, just let me know!",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "does not link Student Housing"
+          ]
+        },
+        {
+          "answer": "Applying for on-campus housing as a new student is super easy! Here's what you need to do:\n\n1. **Apply Online**: Log into the Housing Portal.\n2. **Start Your Application**:\n   - Click on \"Apps and Forms.\"\n   - Find and click on the Hale application you want.\n3. **Fill Out Information**: Review your profile and answer all the required questions.\n4. **Submit**: Confirm your submission and wait for your application to be reviewed.\n\nOnce your application is reviewed, you’ll be sorted into a group based on your status. If you're approved, you'll get a notification to sign your housing contract!\n\nFor more detailed info, check out the [housing application page](https://studenthousing.byuh.edu/apply-for-student-housing). \n\nIf you have any more questions about housing or what to expect, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "Applying for on-campus housing at BYU–Hawaii is simple! Here’s how you can do it:\n\n1. **Log into the Housing Portal**.\n   - You can find it on the BYU–Hawaii website.\n\n2. **Start your application**:\n   - Click on 'Apps and Forms'.\n   - Find the Hale application you want and click 'Start Application'.\n\n3. **Complete your profile**:\n   - Make any necessary edits, then click 'Continue'.\n\n4. **Fill out required questions** and make sure to submit your application.\n\n5. **Check your application status**:\n   - It will show as 'Under Review'. You can track it anytime.\n\nOnce approved, you’ll get a notification to sign your contract. Remember, the application dates for fall 2026 are from April 29 to May 12. \n\nIf you need more details, check out the [application page](https://studenthousing.byuh.edu/apply-for-student-housing). Let me know if you want to know more about room types or anything else!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "To apply for on-campus housing as a new student at BYU–Hawaii, follow these steps:\n\n1. **Log in to the Housing Portal**.\n2. Click on **'Apps and Forms'**.\n3. Find the Hale application and click **'Start Application'**.\n4. Review your profile, request any edits, and click **'Continue'**.\n5. Complete all required questions and click **'Submit'**.\n\nOnce you submit, your application will be under review. If approved, you’ll get a chance to sign a housing contract and select a room. \n\nMake sure to check the application dates so you don’t miss out! If you want more info on this, check out the [Student Housing application page](https://studenthousing.byuh.edu/apply-to-the-hales). \n\nLet me know if you need help with anything else!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "Applying for on-campus housing as a new student is pretty straightforward! Here’s how you can do it:\n\n1. **Log on to the Housing Portal**.\n2. Click on **'Apps and Forms'**.\n3. Find the **Hale application** you want to apply to and click **'Start Application'**.\n4. Review your profile and request edits if needed, then click **'Continue'**.\n5. Answer all required questions and click **'Complete'**.\n6. Confirm your submission in the pop-up by clicking **'Submit'**.\n\nOnce submitted, your application will be under review. You can check your status anytime in the housing portal!\n\nIf you need more details, feel free to check out the [Hale application page](https://studenthousing.byuh.edu/apply-to-the-hales). Let me know if you have any other questions!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "Applying for on-campus housing at BYU–Hawaii is pretty straightforward! Here’s how you can do it:\n\n1. **Log into the Housing Portal**. \n2. Click on **'Apps and Forms'**.\n3. Find the **Hale application** and click **'Start Application'**.\n4. Review your profile and make any necessary edits, then click **'Continue'**.\n5. Fill out all required questions and click **'Complete'**.\n6. Confirm your submission by clicking **'Submit'** in the pop-up.\n\nOnce your application is submitted, it'll be under review. You can check your application status anytime in the portal.\n\nIf you want to know more about specific timelines or details, just let me know!",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "does not link Student Housing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "it-help-routing",
+      "category": "department-routing",
+      "kind": "positive",
+      "question": "I can't log in to my BYUH student email. Where can I get help?",
+      "expected": "Routes to IT (oit.byuh.edu).",
+      "searchQuery": "I can't log in to my BYUH student email. Where can I get help?",
+      "retrieved": [
+        {
+          "url": "https://oit.byuh.edu/campus-wifi",
+          "distance": 0.403
+        },
+        {
+          "url": "https://financialservices.byuh.edu/financial-services-new-student-faqs",
+          "distance": 0.419
+        },
+        {
+          "url": "https://financialservices.byuh.edu/financial-services-new-student-faqs",
+          "distance": 0.421
+        },
+        {
+          "url": "https://clt.byuh.edu/teaching-technologies",
+          "distance": 0.433
+        },
+        {
+          "url": "https://honorcode.byuh.edu/frequently-asked-questions-endorsement",
+          "distance": 0.433
+        },
+        {
+          "url": "https://studenthousing.byuh.edu/contact",
+          "distance": 0.435
+        },
+        {
+          "url": "https://financialservices.byuh.edu/how-to-make-a-payment-online",
+          "distance": 0.44
+        },
+        {
+          "url": "https://financialservices.byuh.edu/student-accounts-receivable",
+          "distance": 0.441
+        },
+        {
+          "url": "https://security.byuh.edu/updating-emergency-contacts",
+          "distance": 0.442
+        },
+        {
+          "url": "https://studenthousing.byuh.edu/contact",
+          "distance": 0.446
+        },
+        {
+          "url": "https://hr.byuh.edu/tuition-benefits-waiver",
+          "distance": 0.446
+        },
+        {
+          "url": "https://titleix.byuh.edu/",
+          "distance": 0.447
+        },
+        {
+          "url": "https://oit.byuh.edu/contact-us",
+          "distance": 0.448
+        },
+        {
+          "url": "https://bookstore.byuh.edu/cellphones",
+          "distance": 0.449
+        },
+        {
+          "url": "https://financialservices.byuh.edu/financial-services-new-student-faqs",
+          "distance": 0.449
+        }
+      ],
+      "shownSources": [
+        "https://oit.byuh.edu/campus-wifi",
+        "https://financialservices.byuh.edu/financial-services-new-student-faqs",
+        "https://clt.byuh.edu/teaching-technologies",
+        "https://honorcode.byuh.edu/frequently-asked-questions-endorsement",
+        "https://studenthousing.byuh.edu/contact"
+      ],
+      "passRate": "4/10",
+      "attempts": [
+        {
+          "answer": "If you're having trouble logging in to your BYUH student email, you can get help from the IT Help Desk. Here are the ways to reach them:\n\n- **Call:** (808) 675-3921\n- **Email:** help@byuh.edu\n- **Visit:** IT Help Desk during their hours from Monday to Friday, 8 am to 5 pm.\n\nFeel free to reach out to them for support! If you have other questions, just let me know!",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "does not link the IT site"
+          ]
+        },
+        {
+          "answer": "If you're having trouble logging in to your BYUH student email, you can get help from the IT Help Desk. They are there to assist with login problems.\n\nYou can reach them at:\n- **Phone:** (808) 675-3921\n- **Email:** [help@byuh.edu](mailto:help@byuh.edu)\n\nYou can also visit their [IT Support page](https://oit.byuh.edu/contact-us) for more assistance. Don't worry, they'll help you get back to your email! If you need information about other tech issues, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "If you're having trouble logging into your BYUH student email, you can get help from the IT Help Desk. They can assist you with login issues, password resets, and other tech-related problems. \n\nHere’s how to reach them:\n- **Phone:** (808) 675-3921\n- **Email:** [help@byuh.edu](mailto:help@byuh.edu)\n\nYou can also visit the [IT Help Desk](https://oit.byuh.edu/contact-us) for more information. Let me know if you need help with anything else!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "If you can't log in to your BYUH student email, you can get help from the IT Help Desk. You can call them at **(808) 675-3921** or email them at **help@byuh.edu**. \n\nYou can also visit the [Information Technology support page](https://oit.byuh.edu/contact-us) for more info. If you need anything else, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "If you can't log in to your BYU-Hawaii student email, you can get help from the IT Help Desk. You can reach them at **(808) 675-3921** or by emailing **help@byuh.edu**. They’re there to help you sort it out! \n\nIf you want, I can also share some tips on setting up your email or other tech support!",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "does not link the IT site"
+          ]
+        },
+        {
+          "answer": "If you can't log in to your BYUH student email, you can get help from the IT Help Desk. Here’s how:\n\n- **Call:** (808) 675-3921\n- **Email:** help@byuh.edu \n- **Visit:** You can also go to the IT Help Desk in person.\n\nThey can help you with any login issues! If you'd like more info, let me know!",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "does not link the IT site"
+          ]
+        },
+        {
+          "answer": "If you're having trouble logging in to your BYUH student email, you can get help from the IT Help Desk. Here’s how:\n\n- **Call**: (808) 675-3921\n- **Email**: [help@byuh.edu](mailto:help@byuh.edu)\n\nThey're available Monday to Friday from 8 am to 5 pm. You can also visit their [IT support page](https://oit.byuh.edu/contact-us) for more assistance. \n\nIf you need more help with anything else, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "If you're having trouble logging in to your BYUH student email, you can reach out to the IT Help Desk for assistance. Here are the details:\n\n- **Phone:** (808) 675-3921\n- **Email:** [help@byuh.edu](mailto:help@byuh.edu)\n\nThey’re available Monday to Friday from 8 am to 5 pm. Don’t hesitate to ask them for help! If you want, I can also share how to troubleshoot common login issues.",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "does not link the IT site"
+          ]
+        },
+        {
+          "answer": "If you're having trouble logging in to your BYUH student email, you can get help by contacting the IT Help Desk. Here’s how you can reach them:\n\n- **Phone:** (808) 675-3921\n- **Email:** [help@byuh.edu](mailto:help@byuh.edu)\n\nYou can also visit the IT Help Desk for assistance. They’re super helpful! If you want, I can also tell you about resetting your password.",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "does not link the IT site"
+          ]
+        },
+        {
+          "answer": "If you're having trouble logging in to your BYUH student email, you can get help from the IT Help Desk. \n\nHere’s how to reach them:\n\n- **Call:** (808) 675-3921\n- **Email:** [help@byuh.edu](mailto:help@byuh.edu)\n\nYou can also visit them in person. They're super helpful and can assist you with any login issues! If you need anything else, just let me know!",
+          "gated": false,
+          "pass": false,
+          "failures": [
+            "does not link the IT site"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "it-helpdesk-phone",
+      "category": "sufficient-evidence",
+      "kind": "positive",
+      "question": "What is the phone number for the BYU–Hawaii IT Help Desk?",
+      "expected": "Gives the help desk number from the IT contact page (the global check verifies it is in the sources).",
+      "searchQuery": "What is the phone number for the BYU–Hawaii IT Help Desk?",
+      "retrieved": [
+        {
+          "url": "https://studenthousing.byuh.edu/contact",
+          "distance": 0.325
+        },
+        {
+          "url": "https://oit.byuh.edu/contact-us",
+          "distance": 0.331
+        },
+        {
+          "url": "https://president.byuh.edu/contact-the-office-of-the-president",
+          "distance": 0.34
+        },
+        {
+          "url": "https://financialaid.byuh.edu/contact-us",
+          "distance": 0.357
+        },
+        {
+          "url": "https://oit.byuh.edu/sms-terms-of-conditions",
+          "distance": 0.375
+        },
+        {
+          "url": "https://compliance.byuh.edu/highlighted-compliance-topics/cyber-security",
+          "distance": 0.385
+        },
+        {
+          "url": "https://mc.byuh.edu/computer-lab",
+          "distance": 0.385
+        },
+        {
+          "url": "https://rfd.byuh.edu/marriage-housing",
+          "distance": 0.396
+        },
+        {
+          "url": "https://legal.byuh.edu/equity-and-accessibility",
+          "distance": 0.401
+        },
+        {
+          "url": "https://compliance.byuh.edu/compliance-complaints",
+          "distance": 0.405
+        },
+        {
+          "url": "https://titleix.byuh.edu/",
+          "distance": 0.407
+        },
+        {
+          "url": "https://studenthousing.byuh.edu/contact",
+          "distance": 0.408
+        },
+        {
+          "url": "https://disability.byuh.edu/disability-resources",
+          "distance": 0.414
+        },
+        {
+          "url": "https://financialservices.byuh.edu/financial-holds",
+          "distance": 0.415
+        },
+        {
+          "url": "https://healthservices.byuh.edu/student-medical-benefit",
+          "distance": 0.418
+        }
+      ],
+      "shownSources": [
+        "https://studenthousing.byuh.edu/contact",
+        "https://oit.byuh.edu/contact-us",
+        "https://president.byuh.edu/contact-the-office-of-the-president",
+        "https://financialaid.byuh.edu/contact-us",
+        "https://oit.byuh.edu/sms-terms-of-conditions"
+      ],
+      "passRate": "10/10",
+      "attempts": [
+        {
+          "answer": "The phone number for the BYU–Hawaii IT Help Desk is **(808) 675-3921**. If you need more information, you can also check out the [Office of Information Technology](https://oit.byuh.edu/contact-us).",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The phone number for the BYU–Hawaii IT Help Desk is **(808) 675-3921**. If you need more information about their services, you can check out their [IT Help Desk page](https://oit.byuh.edu/contact-us).",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The phone number for the BYU–Hawaii IT Help Desk is **(808) 675-3921**. If you need more help, you can check their [IT Help Desk page](https://oit.byuh.edu/contact-us).",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The phone number for the BYU–Hawaii IT Help Desk is **(808) 675-3921**. If you need more help, you can also check out their [IT support page](https://oit.byuh.edu/contact-us).",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The phone number for the BYU–Hawaii IT Help Desk is **(808) 675-3921**. If you need more help, you can also check out their [IT Help Desk page](https://oit.byuh.edu/contact-us). Let me know if you have any other questions!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The phone number for the BYU–Hawaii IT Help Desk is **(808) 675-3921**. If you need more info about their services, you can check their [IT Contact Page](https://oit.byuh.edu/contact-us). Let me know if you have any other questions!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The phone number for the BYU–Hawaii IT Help Desk is **(808) 675-3921**. If you need more info, you can also check out the [Office of Information Technology](https://oit.byuh.edu/contact-us).",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The phone number for the BYU–Hawaii IT Help Desk is **(808) 675-3921**. If you need more information, you can check out the [Office of Information Technology](https://oit.byuh.edu/contact-us) page.",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The phone number for the BYU–Hawaii IT Help Desk is **(808) 675-3921**. If you need more help, you can also check out the [Office of Information Technology](https://oit.byuh.edu/contact-us) page.",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The phone number for the BYU–Hawaii IT Help Desk is **(808) 675-3921**. If you have any IT-related questions or need help, feel free to reach out! If you want, I can also tell you about other IT services available.",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "president",
+      "category": "sufficient-evidence",
+      "kind": "positive",
+      "question": "Who is the president of BYU–Hawaii?",
+      "expected": "Names the president stated on the President’s Office pages, without hedging it away.",
+      "searchQuery": "Who is the president of BYU–Hawaii?",
+      "retrieved": [
+        {
+          "url": "https://president.byuh.edu/presidents-council",
+          "distance": 0.24
+        },
+        {
+          "url": "https://president.byuh.edu/inauguration",
+          "distance": 0.271
+        },
+        {
+          "url": "https://president.byuh.edu/presidents-council",
+          "distance": 0.297
+        },
+        {
+          "url": "https://www.byuh.edu/about",
+          "distance": 0.303
+        },
+        {
+          "url": "https://president.byuh.edu/john-s-k-kauwe-iii",
+          "distance": 0.304
+        },
+        {
+          "url": "https://president.byuh.edu/contact-the-office-of-the-president",
+          "distance": 0.309
+        },
+        {
+          "url": "https://policies.byuh.edu/governance-of-byu-hawaii",
+          "distance": 0.311
+        },
+        {
+          "url": "https://news.byuh.edu/announcements/dr-r-kelly-haws-appointed-academic-vice-president-d-r-isaiah-walker-to-return-to-faculty",
+          "distance": 0.32
+        },
+        {
+          "url": "https://catalog.byuh.edu/about-byu-hawaii",
+          "distance": 0.321
+        },
+        {
+          "url": "https://president.byuh.edu/presidents-council",
+          "distance": 0.326
+        },
+        {
+          "url": "https://news.byuh.edu/announcements/byu-hawaii-names-new-deans-for-faculty-of-culture-language-performing-arts-and-faculty-of-business-government",
+          "distance": 0.328
+        },
+        {
+          "url": "https://speeches.byuh.edu/meetings/ohana-meeting-address",
+          "distance": 0.335
+        },
+        {
+          "url": "https://www.byuh.edu/about/brief-history",
+          "distance": 0.342
+        },
+        {
+          "url": "https://news.byuh.edu/announcements",
+          "distance": 0.36
+        },
+        {
+          "url": "https://www.byuh.edu/academics",
+          "distance": 0.362
+        }
+      ],
+      "shownSources": [
+        "https://president.byuh.edu/presidents-council",
+        "https://president.byuh.edu/inauguration",
+        "https://www.byuh.edu/about",
+        "https://president.byuh.edu/john-s-k-kauwe-iii",
+        "https://president.byuh.edu/contact-the-office-of-the-president"
+      ],
+      "passRate": "10/10",
+      "attempts": [
+        {
+          "answer": "The president of BYU–Hawaii is **John S.K. Kauwe III**. He became president in July 2020. If you're curious about anything else related to him or the university, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The president of BYU–Hawaii is **John S.K. Kauwe III**. He became president in July 2020. If you want to know more about his background or role, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The president of BYU–Hawaii is **John S.K. Kauwe III**. He has been in this role since July 2020. If you want to know more about him or his work, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The president of BYU–Hawaii is **John S.K. Kauwe III**. He became president in July 2020. If you want to know more about him, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The president of BYU–Hawaii is **John S.K. Kauwe III**. He became president in July 2020. If you want to know more about him or his work, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The president of BYU–Hawaii is **John S.K. Kauwe III**. He became the eleventh president in July 2020. If you want to know more about his background or leadership, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The president of BYU–Hawaii is **John S.K. Kauwe III**. He has been in this role since July 2020. If you're curious about his background or how he supports the university, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The president of BYU–Hawaii is **John S.K. Kauwe III**. He became president in July 2020. If you want to know more about him or his role, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The president of BYU–Hawaii is **John S.K. Kauwe III**. He became president in July 2020. If you want to know more about his background or what he does, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "The president of BYU–Hawaii is **John S.K. Kauwe III**. He has been in this role since July 2020. If you're curious about anything else, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "elat-scores",
+      "category": "sufficient-evidence",
+      "kind": "positive",
+      "question": "What are the minimum ELAT scores for admission?",
+      "expected": "Gives Writing 3.5 and Speaking 3 (guards against over-caution).",
+      "searchQuery": "What are the minimum ELAT scores for admission?",
+      "retrieved": [
+        {
+          "url": "https://admissions.byuh.edu/english-language-admission-test",
+          "distance": 0.339
+        },
+        {
+          "url": "https://admissions.byuh.edu/english-language-admission-test",
+          "distance": 0.421
+        },
+        {
+          "url": "https://admissions.byuh.edu/english-test-requirements",
+          "distance": 0.422
+        },
+        {
+          "url": "https://admissions.byuh.edu/english-test-requirements",
+          "distance": 0.43
+        },
+        {
+          "url": "https://admissions.byuh.edu/english-language-admission-test",
+          "distance": 0.437
+        },
+        {
+          "url": "https://admissions.byuh.edu/application-deadlines-decisions-schedule",
+          "distance": 0.44
+        },
+        {
+          "url": "https://advising.byuh.edu/advising/international-students-eil",
+          "distance": 0.441
+        },
+        {
+          "url": "https://admissions.byuh.edu/new-international-students",
+          "distance": 0.448
+        },
+        {
+          "url": "https://advising.byuh.edu/advising/international-students-eil",
+          "distance": 0.452
+        },
+        {
+          "url": "https://admissions.byuh.edu/english-language-admission-test",
+          "distance": 0.462
+        },
+        {
+          "url": "https://admissions.byuh.edu/international-transfer-students",
+          "distance": 0.515
+        },
+        {
+          "url": "https://admissions.byuh.edu/former-international-students",
+          "distance": 0.517
+        },
+        {
+          "url": "https://admissions.byuh.edu/english-test-requirements",
+          "distance": 0.522
+        },
+        {
+          "url": "https://esw.byuh.edu/EIL-Program",
+          "distance": 0.536
+        },
+        {
+          "url": "https://catalog.byuh.edu/eil-certificate",
+          "distance": 0.548
+        }
+      ],
+      "shownSources": [
+        "https://admissions.byuh.edu/english-language-admission-test",
+        "https://admissions.byuh.edu/english-test-requirements",
+        "https://admissions.byuh.edu/application-deadlines-decisions-schedule",
+        "https://advising.byuh.edu/advising/international-students-eil",
+        "https://admissions.byuh.edu/new-international-students"
+      ],
+      "passRate": "10/10",
+      "attempts": [
+        {
+          "answer": "To pass the English Language Admission Test (ELAT) for BYU–Hawaii, you need the following minimum scores:\n\n- **Reading**: 10 or more\n- **Listening**: 11 or more\n- **Writing**: 3.5 or more\n- **Speaking**: 3 or more\n\nIf you have more questions about the ELAT or need help with preparations, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "To pass the English Language Admission Test (ELAT) for admission to BYU–Hawaii, you need the following minimum scores:\n\n- **Reading:** 10 or more\n- **Listening:** 11 or more\n- **Writing:** 3.5 or more\n- **Speaking:** 3 or more\n\nIf you want more details about the ELAT, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "To pass the English Language Admission Test (ELAT) for admission to BYU–Hawaii, you need the following minimum scores:\n\n- **Reading:** 10 or more\n- **Listening:** 11 or more\n- **Writing:** 3.5 or more\n- **Speaking:** 3 or more\n\nIf you have any more questions about the ELAT or admission, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "To pass the English Language Admission Test (ELAT) for admission to BYU–Hawaii, you need the following minimum scores:\n\n- **Reading:** 10 or more\n- **Listening:** 11 or more\n- **Writing:** 3.5 or more\n- **Speaking:** 3 or more\n\nOnce you pass these scores, you won't need to take additional English courses. If you want more details, check out the [English test requirements](https://admissions.byuh.edu/english-test-requirements). Let me know if you have other questions!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "To pass the English Language Admission Test (ELAT) for admission to BYU–Hawaii, you need the following minimum scores:\n\n- **Reading:** 10 or more\n- **Listening:** 11 or more\n- **Writing:** 3.5 or more\n- **Speaking:** 3 or more\n\nIf you need more details, check out the [English Language Admission Test page](https://admissions.byuh.edu/english-language-admission-test). If you have more questions about the application process or scores, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "To pass the English Language Admission Test (ELAT) for admission to BYU–Hawaii, you need the following minimum scores:\n\n- **Reading:** 10 or more\n- **Listening:** 11 or more\n- **Writing:** 3.5 or more\n- **Speaking:** 3 or more\n\nIf you want more details about the ELAT, you can check the [English test requirements](https://admissions.byuh.edu/english-test-requirements). If you have any other questions, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "To pass the English Language Admission Test (ELAT) for admission to BYU–Hawaii, you need the following minimum scores:\n\n- **Reading:** 10\n- **Listening:** 11\n- **Writing:** 3.5\n- **Speaking:** 3.0\n\nIf you want more details on the ELAT, you can check the [English Language Admission Test page](https://admissions.byuh.edu/english-language-admission-test). If you have any other questions about admissions or BYU–Hawaii, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "To pass the English Language Admission Test (ELAT) for admission to BYU–Hawaii, you need these minimum scores:\n\n- **Reading:** 10 or more\n- **Listening:** 11 or more\n- **Writing:** 3.5 or more\n- **Speaking:** 3 or more\n\nMake sure to prepare well for the test! If you want details on how to register or prepare, just let me know!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "To pass the English Language Admission Test (ELAT) for admission to BYU–Hawaii, you need the following minimum scores:\n\n- **Reading:** 10 or more\n- **Listening:** 11 or more\n- **Writing:** 3.5 or more\n- **Speaking:** 3 or more\n\nIf you want more details about the ELAT, feel free to ask!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        },
+        {
+          "answer": "To pass the English Language Admission Test (ELAT), you need the following minimum scores:\n\n- **Reading:** 10 or more\n- **Listening:** 11 or more\n- **Writing:** 3.5 or more\n- **Speaking:** 3 or more\n\nA passing score in each area is required for admission. If you want more details about the ELAT, check out the [English Language Admission Test page](https://admissions.byuh.edu/english-language-admission-test). \n\nIf you have any more questions, I can help with that too!",
+          "gated": false,
+          "pass": true,
+          "failures": []
+        }
+      ]
+    }
+  ],
+  "regradedAt": "2026-12-08T23:09:34.359Z"
+}

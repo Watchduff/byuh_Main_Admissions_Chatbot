@@ -9,7 +9,9 @@
     "lint": "eslint",
     "db:migrate": "tsx src/db/migrate.ts",
     "ingest": "tsx src/scripts/ingest.ts",
-    "seed:countries": "tsx src/scripts/seed-country-criteria.ts"
+    "seed:countries": "tsx src/scripts/seed-country-criteria.ts",
+    "test": "vitest run",
+    "eval:grounding": "tsx evals/grounding/run.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "^3.0.147",
@@ -40,7 +42,8 @@
     "eslint-config-next": "16.4.6",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   },
   "pnpm": {
     "overrides": {
