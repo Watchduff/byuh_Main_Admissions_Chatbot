@@ -1,6 +1,7 @@
 import { pool } from '@/db/index';
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
+import { logActivity } from '@/lib/admin-console';
 
 export const runtime = 'nodejs';
 
@@ -89,6 +90,13 @@ export async function POST(req: Request) {
         body.notAccepted ?? null,
       ]
     );
+    await logActivity({
+      adminEmail: auth.email,
+      action: 'create_country',
+      targetType: 'country',
+      targetId: result.rows[0].id,
+      detail: country,
+    });
     return NextResponse.json(toClient(result.rows[0]), { status: 201 });
   } catch (err) {
     // 23505 = unique_violation on the `country` column.

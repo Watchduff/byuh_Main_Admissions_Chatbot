@@ -1,6 +1,7 @@
 import { pool } from '@/db/index';
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
+import { logActivity } from '@/lib/admin-console';
 
 export const runtime = 'nodejs';
 
@@ -34,7 +35,7 @@ export async function PATCH(
               answered_by = $2,
               answered_at = NOW()
         WHERE id = $3 AND status = 'pending'
-      RETURNING conversation_id`,
+      RETURNING conversation_id, user_question`,
       [answer, answeredBy, id]
     );
 
@@ -56,6 +57,13 @@ export async function PATCH(
     );
 
     await client.query('COMMIT');
+    await logActivity({
+      adminEmail: auth.email,
+      action: 'answer_support_request',
+      targetType: 'support_request',
+      targetId: id,
+      detail: updated.rows[0].user_question as string,
+    });
     return NextResponse.json({ ok: true });
   } catch (err) {
     await client.query('ROLLBACK');

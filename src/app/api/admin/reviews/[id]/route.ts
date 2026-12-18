@@ -1,5 +1,6 @@
 import { pool } from '@/db/index';
 import { NextResponse } from 'next/server';
+import { logActivity } from '@/lib/admin-console';
 import { requireAdmin } from '@/lib/auth';
 import {
   ensureReviewsTable,
@@ -57,6 +58,13 @@ export async function PATCH(
   if (result.rows.length === 0) {
     return NextResponse.json({ error: 'Review not found' }, { status: 404 });
   }
+  await logActivity({
+    adminEmail: auth.email,
+    action: body.status === 'resolved' ? 'resolve_review' : 'reopen_review',
+    targetType: 'review',
+    targetId: id,
+    detail: result.rows[0].question_text,
+  });
   return NextResponse.json(reviewToClient(result.rows[0]));
 }
 
@@ -73,9 +81,19 @@ export async function DELETE(
   if (!UUID_REGEX.test(id)) {
     return NextResponse.json({ error: 'invalid review id' }, { status: 400 });
   }
-  const result = await pool.query('DELETE FROM answer_reviews WHERE id = $1', [id]);
+  const result = await pool.query<{ question_text: string }>(
+    'DELETE FROM answer_reviews WHERE id = $1 RETURNING question_text',
+    [id]
+  );
   if (result.rowCount === 0) {
     return NextResponse.json({ error: 'Review not found' }, { status: 404 });
   }
+  await logActivity({
+    adminEmail: auth.email,
+    action: 'delete_review',
+    targetType: 'review',
+    targetId: id,
+    detail: result.rows[0]?.question_text ?? null,
+  });
   return NextResponse.json({ ok: true });
 }

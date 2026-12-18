@@ -5,7 +5,10 @@ import { NextRequest, NextResponse } from 'next/server';
 // session validation (and the role check) happens in the page/API code.
 // This is enough to bounce unauthenticated visitors to /login before any
 // server component runs.
-const PROTECTED_PAGES = ['/support', '/countries', '/conversations', '/monitor', '/scraping', '/version', '/reviews'];
+const PROTECTED_PAGES = [
+  '/support', '/countries', '/conversations', '/monitor', '/scraping', '/version', '/reviews',
+  '/tickets', '/overview', '/trash', '/activity',
+];
 
 const COOKIE_NAME = 'byuh_admin_session';
 
@@ -28,5 +31,8 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/support/:path*', '/countries/:path*', '/conversations/:path*', '/monitor/:path*', '/scraping/:path*', '/version/:path*', '/reviews/:path*'],
+  matcher: [
+    '/support/:path*', '/countries/:path*', '/conversations/:path*', '/monitor/:path*', '/scraping/:path*',
+    '/version/:path*', '/reviews/:path*', '/tickets/:path*', '/overview/:path*', '/trash/:path*', '/activity/:path*',
+  ],
 };

@@ -2,19 +2,27 @@ import { pool } from '@/db/index';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
 import { ensureReviewsTable } from '@/lib/reviews';
+import { csvResponse, ensureAdminConsoleSchema } from '@/lib/admin-console';
 
 export const runtime = 'nodejs';
+
+/** Most rows a CSV export returns. */
+const EXPORT_LIMIT = 5000;
 
 // Read-only list of visitor conversations for the admin conversation viewer.
 // Each row carries a message count, last-activity timestamp, and the 👍/👎
 // tallies so staff can spot the conversations worth reading. Empty
-// conversations (created but never messaged) are hidden.
+// conversations (created but never messaged) and conversations in the trash
+// are hidden. `?flagged=1` keeps only flagged ones; `?format=csv` returns every
+// matching conversation (up to EXPORT_LIMIT) as a CSV download instead.
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin();
   if (auth instanceof NextResponse) return auth;
-  await ensureReviewsTable();
+  await Promise.all([ensureReviewsTable(), ensureAdminConsoleSchema()]);
 
   const q = req.nextUrl.searchParams.get('q')?.trim();
+  const flaggedOnly = req.nextUrl.searchParams.get('flagged') === '1';
+  const asCsv = req.nextUrl.searchParams.get('format') === 'csv';
 
   // Pagination: 1-based page index with a bounded page size so the list stays
   // responsive even as the conversation history grows.
@@ -28,10 +36,42 @@ export async function GET(req: NextRequest) {
   const client = await pool.connect();
   try {
     const filterParams: string[] = [];
-    let where = '';
+    const conditions = ['c.deleted_at IS NULL'];
     if (q) {
       filterParams.push(`%${q}%`);
-      where = 'WHERE c.title ILIKE $1';
+      conditions.push(`c.title ILIKE $${filterParams.length}`);
+    }
+    if (flaggedOnly) conditions.push('c.flagged');
+    const where = `WHERE ${conditions.join(' AND ')}`;
+
+    if (asCsv) {
+      const rows = await client.query(
+        `SELECT c.id, c.title, c.created_at, c.flagged,
+                COUNT(m.id)                                  AS message_count,
+                COUNT(m.id) FILTER (WHERE m.role = 'user')   AS questions,
+                MAX(m.created_at)                            AS last_message_at,
+                COUNT(*) FILTER (WHERE mf.rating = 'up')     AS thumbs_up,
+                COUNT(*) FILTER (WHERE mf.rating = 'down')   AS thumbs_down,
+                (SELECT COUNT(*) FROM answer_reviews ar
+                  WHERE ar.conversation_id = c.id AND ar.status = 'open') AS open_reviews
+           FROM conversations c
+           JOIN chat_messages m ON m.conversation_id = c.id
+           LEFT JOIN message_feedback mf ON mf.message_id = m.id
+           ${where}
+           GROUP BY c.id
+           ORDER BY MAX(m.created_at) DESC
+           LIMIT ${EXPORT_LIMIT}`,
+        filterParams
+      );
+      const today = new Date().toISOString().slice(0, 10);
+      return csvResponse(
+        `conversations-${today}.csv`,
+        ['Conversation ID', 'Title', 'Started', 'Last message', 'Messages', 'Questions', 'Thumbs up', 'Thumbs down', 'Open reviews', 'Flagged'],
+        rows.rows.map((r) => [
+          r.id, r.title, r.created_at, r.last_message_at, r.message_count, r.questions,
+          r.thumbs_up, r.thumbs_down, r.open_reviews, r.flagged ? 'yes' : 'no',
+        ])
+      );
     }
 
     // Total number of non-empty conversations matching the current filter,
@@ -50,7 +90,7 @@ export async function GET(req: NextRequest) {
     const total = Number(countResult.rows[0]?.total ?? 0);
 
     const result = await client.query(
-      `SELECT c.id, c.title, c.created_at,
+      `SELECT c.id, c.title, c.created_at, c.flagged,
               COUNT(m.id)                              AS message_count,
               MAX(m.created_at)                        AS last_message_at,
               COUNT(*) FILTER (WHERE mf.rating = 'up')   AS thumbs_up,
@@ -76,6 +116,7 @@ export async function GET(req: NextRequest) {
       thumbs_up: string;
       thumbs_down: string;
       open_reviews: string;
+      flagged: boolean;
     }) => ({
       id: r.id,
       title: r.title,
@@ -85,6 +126,7 @@ export async function GET(req: NextRequest) {
       thumbsUp: Number(r.thumbs_up),
       thumbsDown: Number(r.thumbs_down),
       openReviews: Number(r.open_reviews),
+      flagged: r.flagged,
     }));
 
     return NextResponse.json({

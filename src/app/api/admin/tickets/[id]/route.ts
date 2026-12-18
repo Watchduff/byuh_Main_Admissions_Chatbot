@@ -1,6 +1,7 @@
 import { pool } from '@/db/index';
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
+import { logActivity } from '@/lib/admin-console';
 
 export const runtime = 'nodejs';
 
@@ -34,6 +35,7 @@ export async function PATCH(
   }
 
   const row = result.rows[0];
+  await logActivity({ adminEmail: auth.email, action: 'close_ticket', targetType: 'ticket', targetId: row.id, detail: row.title });
   return NextResponse.json({
     id: row.id,
     type: row.type,

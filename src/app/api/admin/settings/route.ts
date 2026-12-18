@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
+import { logActivity } from '@/lib/admin-console';
 import { isSupportEnabled, setSupportEnabled } from '@/lib/settings';
 
 export const runtime = 'nodejs';
@@ -27,5 +28,12 @@ export async function PATCH(req: Request) {
   }
 
   await setSupportEnabled(body.supportEnabled, auth.email);
+  await logActivity({
+    adminEmail: auth.email,
+    action: 'change_setting',
+    targetType: 'setting',
+    targetId: 'support_enabled',
+    detail: `Human support turned ${body.supportEnabled ? 'on' : 'off'}`,
+  });
   return NextResponse.json({ supportEnabled: body.supportEnabled });
 }

@@ -1,5 +1,6 @@
 import { pool } from '@/db/index';
 import { NextRequest, NextResponse } from 'next/server';
+import { logActivity } from '@/lib/admin-console';
 import { requireAdmin } from '@/lib/auth';
 import {
   ensureReviewsTable,
@@ -109,5 +110,12 @@ export async function POST(req: NextRequest) {
     ]
   );
 
+  await logActivity({
+    adminEmail: auth.email,
+    action: 'create_review',
+    targetType: 'review',
+    targetId: inserted.rows[0].id,
+    detail: question.rows[0]?.content ?? null,
+  });
   return NextResponse.json(reviewToClient(inserted.rows[0]), { status: 201 });
 }

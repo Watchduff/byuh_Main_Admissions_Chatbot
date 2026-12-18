@@ -1,6 +1,7 @@
 import { pool } from '@/db/index';
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
+import { ensureAdminConsoleSchema, logActivity, type ActivityAction } from '@/lib/admin-console';
 import { ensureReviewsTable, REVIEW_COLUMNS, reviewToClient, type Review, type ReviewRow } from '@/lib/reviews';
 
 export const runtime = 'nodejs';
@@ -17,7 +18,7 @@ export async function GET(
   const auth = await requireAdmin();
   if (auth instanceof NextResponse) return auth;
 
-  await ensureReviewsTable();
+  await Promise.all([ensureReviewsTable(), ensureAdminConsoleSchema()]);
 
   const { id } = await params;
   if (!UUID_REGEX.test(id)) {
@@ -26,8 +27,15 @@ export async function GET(
 
   const client = await pool.connect();
   try {
-    const conv = await client.query<{ id: string; title: string; created_at: string }>(
-      'SELECT id, title, created_at FROM conversations WHERE id = $1',
+    const conv = await client.query<{
+      id: string;
+      title: string;
+      created_at: string;
+      flagged: boolean;
+      deleted_at: string | null;
+      deleted_by: string | null;
+    }>(
+      'SELECT id, title, created_at, flagged, deleted_at, deleted_by FROM conversations WHERE id = $1',
       [id]
     );
     if (conv.rows.length === 0) {
@@ -88,9 +96,100 @@ export async function GET(
       id: conv.rows[0].id,
       title: conv.rows[0].title,
       createdAt: conv.rows[0].created_at,
+      flagged: conv.rows[0].flagged,
+      deletedAt: conv.rows[0].deleted_at,
+      deletedBy: conv.rows[0].deleted_by,
       messages,
     });
   } finally {
     client.release();
   }
+}
+
+const ACTIONS: Record<string, { sql: string; log: ActivityAction }> = {
+  flag: { sql: 'UPDATE conversations SET flagged = TRUE WHERE id = $1', log: 'flag_conversation' },
+  unflag: { sql: 'UPDATE conversations SET flagged = FALSE WHERE id = $1', log: 'unflag_conversation' },
+  trash: {
+    sql: 'UPDATE conversations SET deleted_at = NOW(), deleted_by = $2 WHERE id = $1 AND deleted_at IS NULL',
+    log: 'trash_conversation',
+  },
+  restore: {
+    sql: 'UPDATE conversations SET deleted_at = NULL, deleted_by = NULL WHERE id = $1 AND deleted_at IS NOT NULL',
+    log: 'restore_conversation',
+  },
+};
+
+// Flag / unflag a conversation, move it to the trash, or restore it.
+// Body: { action: 'flag' | 'unflag' | 'trash' | 'restore' }.
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const auth = await requireAdmin();
+  if (auth instanceof NextResponse) return auth;
+  await ensureAdminConsoleSchema();
+
+  const { id } = await params;
+  if (!UUID_REGEX.test(id)) {
+    return NextResponse.json({ error: 'invalid conversation id' }, { status: 400 });
+  }
+  const body = (await req.json().catch(() => ({}))) as { action?: string };
+  const action = body.action ? ACTIONS[body.action] : undefined;
+  if (!action) {
+    return NextResponse.json({ error: 'action must be flag, unflag, trash or restore' }, { status: 400 });
+  }
+
+  const title = await pool.query<{ title: string }>('SELECT title FROM conversations WHERE id = $1', [id]);
+  if (title.rows.length === 0) {
+    return NextResponse.json({ error: 'not found' }, { status: 404 });
+  }
+  const sqlParams = body.action === 'trash' ? [id, auth.email] : [id];
+  const result = await pool.query(action.sql, sqlParams);
+  if (result.rowCount === 0 && (body.action === 'trash' || body.action === 'restore')) {
+    return NextResponse.json(
+      { error: body.action === 'trash' ? 'Already in the trash' : 'Not in the trash' },
+      { status: 409 }
+    );
+  }
+
+  await logActivity({
+    adminEmail: auth.email,
+    action: action.log,
+    targetType: 'conversation',
+    targetId: id,
+    detail: title.rows[0].title,
+  });
+  return NextResponse.json({ ok: true });
+}
+
+// Permanently delete a conversation and its messages. Only conversations
+// already in the trash can be deleted, so nothing is lost by a single click.
+export async function DELETE(
+  _req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const auth = await requireAdmin();
+  if (auth instanceof NextResponse) return auth;
+  await ensureAdminConsoleSchema();
+
+  const { id } = await params;
+  if (!UUID_REGEX.test(id)) {
+    return NextResponse.json({ error: 'invalid conversation id' }, { status: 400 });
+  }
+  const result = await pool.query<{ title: string }>(
+    'DELETE FROM conversations WHERE id = $1 AND deleted_at IS NOT NULL RETURNING title',
+    [id]
+  );
+  if (result.rows.length === 0) {
+    return NextResponse.json({ error: 'Not found in the trash' }, { status: 404 });
+  }
+
+  await logActivity({
+    adminEmail: auth.email,
+    action: 'delete_conversation_forever',
+    targetType: 'conversation',
+    targetId: id,
+    detail: result.rows[0].title,
+  });
+  return NextResponse.json({ ok: true });
 }

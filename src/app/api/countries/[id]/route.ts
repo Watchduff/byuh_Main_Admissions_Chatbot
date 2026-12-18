@@ -1,6 +1,7 @@
 import { pool } from '@/db/index';
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
+import { logActivity } from '@/lib/admin-console';
 
 export const runtime = 'nodejs';
 
@@ -124,6 +125,13 @@ export async function PATCH(
     if (result.rows.length === 0) {
       return NextResponse.json({ error: 'not found' }, { status: 404 });
     }
+    await logActivity({
+      adminEmail: auth.email,
+      action: 'update_country',
+      targetType: 'country',
+      targetId: id,
+      detail: result.rows[0].country,
+    });
     return NextResponse.json(toClient(result.rows[0]));
   } catch (err) {
     if (err && typeof err === 'object' && 'code' in err && (err as { code: string }).code === '23505') {
@@ -152,12 +160,19 @@ export async function DELETE(
   const client = await pool.connect();
   try {
     const result = await client.query(
-      'DELETE FROM country_criteria WHERE id = $1 RETURNING id',
+      'DELETE FROM country_criteria WHERE id = $1 RETURNING id, country',
       [id]
     );
     if (result.rows.length === 0) {
       return NextResponse.json({ error: 'not found' }, { status: 404 });
     }
+    await logActivity({
+      adminEmail: auth.email,
+      action: 'delete_country',
+      targetType: 'country',
+      targetId: id,
+      detail: result.rows[0].country as string,
+    });
     return NextResponse.json({ ok: true });
   } finally {
     client.release();

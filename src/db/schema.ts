@@ -1,4 +1,4 @@
-import { customType, integer, jsonb, serial, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { boolean, customType, integer, jsonb, serial, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { pgTable } from 'drizzle-orm/pg-core';
 
 const vector = customType<{ data: number[]; driverData: string }>({
@@ -87,6 +87,11 @@ export const conversations = pgTable('conversations', {
   sessionId: uuid('session_id').notNull().references(() => sessions.id),
   title: text('title').notNull().default('New conversation'),
   createdAt: timestamp('created_at').defaultNow(),
+  // Admin console: flagged for follow-up, and moved to the trash (hidden from
+  // the visitor and the Conversations list until restored or deleted).
+  flagged: boolean('flagged').notNull().default(false),
+  deletedAt: timestamp('deleted_at', { withTimezone: true }),
+  deletedBy: text('deleted_by'),
 });
 
 export const chatMessages = pgTable('chat_messages', {
@@ -237,5 +242,18 @@ export const answerReviews = pgTable('answer_reviews', {
   resolvedBy: text('resolved_by'),
   resolvedAt: timestamp('resolved_at', { withTimezone: true }),
   resolutionNote: text('resolution_note'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
+});
+
+// Audit trail of admin actions (flagging, trash, support answers, reviews,
+// tickets, settings, scrapes, country edits), shown on /activity. Written by
+// logActivity in src/lib/admin-console.ts; created by ADMIN_CONSOLE_SQL.
+export const adminActivityLog = pgTable('admin_activity_log', {
+  id: serial('id').primaryKey(),
+  adminEmail: text('admin_email').notNull(),
+  action: text('action').notNull(),
+  targetType: text('target_type').notNull(),
+  targetId: text('target_id'),
+  detail: text('detail'),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
 });

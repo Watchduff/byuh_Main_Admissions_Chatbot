@@ -3,22 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { BarChart3, ChevronDown, ClipboardCheck, DatabaseZap, Globe2, GitCommitHorizontal, Inbox, LogIn, LogOut, MessageSquare, MessagesSquare, Ticket, UserPlus } from 'lucide-react';
+import { ChevronDown, LogIn, LogOut, UserPlus } from 'lucide-react';
+import { ADMIN_NAV_ITEMS, isNavActive } from '@/lib/admin-nav';
 
 // Top-right dropdown for admin/staff destinations. Rendered on every page
-// header. Public visitors see only "Sign in"; signed-in admins see the
-// chatbot, support, country-criteria links, plus a sign-out action.
-const ADMIN_ITEMS = [
-  { href: '/', label: 'Chatbot', icon: MessageSquare },
-  { href: '/support', label: 'Support', icon: Inbox, notify: 'support' as const },
-  { href: '/conversations', label: 'Conversations', icon: MessagesSquare },
-  { href: '/reviews', label: 'Answer reviews', icon: ClipboardCheck },
-  { href: '/monitor', label: 'Monitoring', icon: BarChart3 },
-  { href: '/scraping', label: 'Data and scraping', icon: DatabaseZap },
-  { href: '/countries', label: 'Country criteria', icon: Globe2 },
-  { href: '/tickets', label: 'Support tickets', icon: Ticket },
-  { href: '/version', label: 'Version', icon: GitCommitHorizontal },
-] as const;
+// header. Public visitors see only "Sign in"; signed-in admins see every
+// admin page (the same list as the side panel), plus a sign-out action.
+const ADMIN_ITEMS = ADMIN_NAV_ITEMS;
 
 const PENDING_POLL_MS = 30_000;
 
@@ -208,9 +199,9 @@ export default function AdminMenu() {
 
           {isAdmin &&
             ADMIN_ITEMS.map((item) => {
-              const active = pathname === item.href;
+              const active = isNavActive(pathname, item.href);
               const Icon = item.icon;
-              const showDot = 'notify' in item && item.notify === 'support' && visiblePending > 0;
+              const showDot = item.notify === 'support' && visiblePending > 0;
               return (
                 <Link
                   key={item.href}

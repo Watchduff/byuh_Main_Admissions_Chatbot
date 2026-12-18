@@ -7,6 +7,7 @@ import remarkGfm from 'remark-gfm';
 import Link from 'next/link';
 import {
   ArrowLeft,
+  Bookmark,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -14,9 +15,11 @@ import {
   Flag,
   MessagesSquare,
   RefreshCw,
+  Download,
   Search,
   ThumbsDown,
   ThumbsUp,
+  Trash2,
 } from 'lucide-react';
 import AdminMenu from '@/components/AdminMenu';
 
@@ -29,6 +32,7 @@ interface ConversationSummary {
   thumbsUp: number;
   thumbsDown: number;
   openReviews: number;
+  flagged: boolean;
 }
 
 interface Review {
@@ -56,6 +60,8 @@ interface Transcript {
   id: string;
   title: string;
   createdAt: string;
+  flagged: boolean;
+  deletedAt: string | null;
   messages: TranscriptMessage[];
 }
 
@@ -218,6 +224,8 @@ export default function ConversationsPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [query, setQuery] = useState('');
+  const [flaggedOnly, setFlaggedOnly] = useState(false);
+  const [actionBusy, setActionBusy] = useState(false);
 
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -228,12 +236,13 @@ export default function ConversationsPage() {
   const [transcriptLoading, setTranscriptLoading] = useState(false);
   const [reviewingId, setReviewingId] = useState<number | null>(null);
 
-  const loadConversations = useCallback(async (q: string, p: number) => {
+  const loadConversations = useCallback(async (q: string, p: number, flagged: boolean) => {
     setLoading(true);
     setError(null);
     try {
       const sp = new URLSearchParams();
       if (q.trim()) sp.set('q', q.trim());
+      if (flagged) sp.set('flagged', '1');
       sp.set('page', String(p));
       sp.set('pageSize', String(PAGE_SIZE));
       const res = await fetch(`/api/admin/conversations?${sp.toString()}`);
@@ -252,17 +261,60 @@ export default function ConversationsPage() {
     }
   }, []);
 
-  // Reset to the first page whenever the search query changes.
+  // Reset to the first page whenever the search query or flag filter changes.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- load/reset on change, same pattern as the chat page
     setPage(1);
-  }, [query]);
+  }, [query, flaggedOnly]);
 
-  // Load conversations on mount and whenever the page or (debounced) query changes.
+  // Load conversations on mount and whenever the page, filter or (debounced) query changes.
   useEffect(() => {
-    const t = setTimeout(() => loadConversations(query, page), 300);
+    const t = setTimeout(() => loadConversations(query, page, flaggedOnly), 300);
     return () => clearTimeout(t);
-  }, [query, page, loadConversations]);
+  }, [query, page, flaggedOnly, loadConversations]);
+
+  // CSV of every conversation matching the current search and filter.
+  const exportHref = (() => {
+    const sp = new URLSearchParams({ format: 'csv' });
+    if (query.trim()) sp.set('q', query.trim());
+    if (flaggedOnly) sp.set('flagged', '1');
+    return `/api/admin/conversations?${sp.toString()}`;
+  })();
+
+  // Flag / unflag the open conversation, or move it to the trash.
+  const runAction = useCallback(async (action: 'flag' | 'unflag' | 'trash') => {
+    if (!selectedId) return;
+    if (action === 'trash' && !window.confirm('Move this conversation to the trash? The student will no longer see it. You can restore it from Trash.')) {
+      return;
+    }
+    setActionBusy(true);
+    try {
+      const res = await fetch(`/api/admin/conversations/${selectedId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Failed: ${res.status}`);
+      if (action === 'trash') {
+        setSelectedId(null);
+        setTranscript(null);
+        await loadConversations(query, page, flaggedOnly);
+      } else {
+        const flagged = action === 'flag';
+        setTranscript((t) => t && { ...t, flagged });
+        if (flaggedOnly && !flagged) {
+          await loadConversations(query, page, flaggedOnly);
+        } else {
+          setConversations((list) => list?.map((c) => (c.id === selectedId ? { ...c, flagged } : c)) ?? list);
+        }
+      }
+    } catch (e) {
+      alert(e instanceof Error ? e.message : 'Action failed');
+    } finally {
+      setActionBusy(false);
+    }
+  }, [selectedId, query, page, flaggedOnly, loadConversations]);
 
   const openConversation = useCallback(async (id: string) => {
     setSelectedId(id);
@@ -321,7 +373,7 @@ export default function ConversationsPage() {
             </p>
           </div>
           <button
-            onClick={() => loadConversations(query, page)}
+            onClick={() => loadConversations(query, page, flaggedOnly)}
             className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-medium text-white/90 hover:text-white border border-white/20 hover:bg-white/10 transition-colors cursor-pointer"
             title="Refresh"
           >
@@ -355,12 +407,35 @@ export default function ConversationsPage() {
               />
             </div>
 
+            <div className="flex items-center gap-1.5 mb-3">
+              <button
+                onClick={() => setFlaggedOnly((v) => !v)}
+                aria-pressed={flaggedOnly}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium border transition-colors cursor-pointer"
+                style={{
+                  background: flaggedOnly ? '#ba0c2f' : 'white',
+                  color: flaggedOnly ? 'white' : '#141414',
+                  borderColor: flaggedOnly ? '#ba0c2f' : '#e6e6e6',
+                }}
+              >
+                <Bookmark size={13} /> Flagged only
+              </button>
+              <a
+                href={exportHref}
+                className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border bg-white text-[13px] font-medium transition-colors hover:bg-gray-50 no-underline"
+                style={{ borderColor: '#e6e6e6', color: '#141414' }}
+                title="Download the conversations that match this search as a CSV file"
+              >
+                <Download size={13} /> Export CSV
+              </a>
+            </div>
+
             {conversations && conversations.length === 0 && !loading && (
               <div className="bg-white rounded-xl border shadow-sm p-8 text-center" style={{ borderColor: '#e6e6e6' }}>
                 <MessagesSquare size={28} className="mx-auto mb-2 text-gray-300" />
                 <p className="text-sm font-medium" style={{ color: '#141414' }}>No conversations</p>
                 <p className="text-xs mt-1" style={{ color: '#666' }}>
-                  {query ? 'Nothing matches your search.' : 'Visitor chats will appear here.'}
+                  {query ? 'Nothing matches your search.' : flaggedOnly ? 'No conversations are flagged.' : 'Visitor chats will appear here.'}
                 </p>
               </div>
             )}
@@ -380,6 +455,12 @@ export default function ConversationsPage() {
                         {c.title}
                       </span>
                       <div className="shrink-0 flex items-center gap-1.5 text-[11px]">
+                        {c.flagged && (
+                          <span className="inline-flex items-center" style={{ color: '#ba0c2f' }} title="Flagged for follow-up">
+                            <Bookmark size={11} fill="currentColor" />
+                            <span className="sr-only">Flagged</span>
+                          </span>
+                        )}
                         {c.openReviews > 0 && (
                           <span className="inline-flex items-center gap-0.5" style={{ color: '#946f0a' }} title={`${c.openReviews} answer${c.openReviews === 1 ? '' : 's'} in review`}>
                             <Flag size={11} />{c.openReviews}
@@ -462,7 +543,46 @@ export default function ConversationsPage() {
                       </p>
                     )}
                   </div>
+                  {transcript && !transcript.deletedAt && (
+                    <div className="shrink-0 flex items-center gap-1.5">
+                      <button
+                        onClick={() => runAction(transcript.flagged ? 'unflag' : 'flag')}
+                        disabled={actionBusy}
+                        aria-pressed={transcript.flagged}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[12px] font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                        style={{
+                          background: transcript.flagged ? 'rgba(186, 12, 47, 0.06)' : 'white',
+                          color: transcript.flagged ? '#ba0c2f' : '#141414',
+                          borderColor: transcript.flagged ? 'rgba(186, 12, 47, 0.35)' : '#e6e6e6',
+                        }}
+                        title={transcript.flagged ? 'Remove the flag' : 'Flag this conversation for follow-up'}
+                      >
+                        <Bookmark size={13} fill={transcript.flagged ? 'currentColor' : 'none'} />
+                        <span className="hidden sm:inline">{transcript.flagged ? 'Flagged' : 'Flag'}</span>
+                      </button>
+                      <button
+                        onClick={() => runAction('trash')}
+                        disabled={actionBusy}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border bg-white text-[12px] font-medium transition-colors hover:bg-gray-50 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                        style={{ borderColor: '#e6e6e6', color: '#141414' }}
+                        title="Move to trash"
+                      >
+                        <Trash2 size={13} />
+                        <span className="hidden sm:inline">Move to trash</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
+
+                {transcript?.deletedAt && (
+                  <div className="px-5 py-2.5 border-b text-[12.5px] flex items-center gap-2" style={{ borderColor: '#f0f0f0', background: '#fafafb', color: '#444' }}>
+                    <Trash2 size={13} style={{ color: '#999' }} />
+                    <span className="flex-1">This conversation is in the trash.</span>
+                    <Link href="/trash" className="font-medium hover:underline" style={{ color: '#ba0c2f' }}>
+                      Open Trash →
+                    </Link>
+                  </div>
+                )}
 
                 <div className="px-5 py-4 space-y-4 max-h-[calc(100dvh-220px)] overflow-y-auto">
                   {transcriptLoading && (

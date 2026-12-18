@@ -1,6 +1,7 @@
 import { Pool } from 'pg';
 import { config } from 'dotenv';
 import { REVIEW_TABLE_SQL } from './review-table';
+import { ADMIN_CONSOLE_SQL } from './admin-console-table';
 config({ path: '.env' });
 
 async function migrate() {
@@ -350,6 +351,9 @@ async function migrate() {
     // Admin reviews of bot answers (see src/lib/reviews.ts).
     await client.query(REVIEW_TABLE_SQL);
     console.log('✓ answer_reviews table ready');
+
+    await client.query(ADMIN_CONSOLE_SQL);
+    console.log('✓ admin_activity_log table and conversation flag/trash columns ready');
 
     console.log('Migrations complete!');
   } finally {

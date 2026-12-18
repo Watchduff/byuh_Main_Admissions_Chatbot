@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {
   AlertTriangle,
+  Download,
   LifeBuoy,
   MessagesSquare,
   MoreVertical,
@@ -13,6 +14,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import AdminMenu from '@/components/AdminMenu';
+import MonthlyTotals from '@/components/admin/MonthlyTotals';
 
 interface Metrics {
   conversations: number;
@@ -407,6 +409,14 @@ export default function MonitorPage() {
               </button>
             );
           })}
+          <a
+            href={`/api/admin/feedback/export?days=${days}`}
+            className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border bg-white text-[13px] font-medium transition-colors hover:bg-gray-50 no-underline"
+            style={{ borderColor: '#e6e6e6', color: '#141414' }}
+            title="Download the answer feedback in this window as a CSV file"
+          >
+            <Download size={13} /> Export feedback CSV
+          </a>
         </div>
 
         {error && (
@@ -563,6 +573,8 @@ export default function MonitorPage() {
             )}
           </>
         )}
+
+        <MonthlyTotals />
 
         {!m && loading && (
           <p className="text-center py-16 text-sm" style={{ color: '#999' }}>

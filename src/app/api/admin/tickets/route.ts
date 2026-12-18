@@ -1,6 +1,7 @@
 import { pool } from '@/db/index';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
+import { logActivity } from '@/lib/admin-console';
 import { sendEmail } from '@/lib/email';
 
 export const runtime = 'nodejs';
@@ -74,6 +75,7 @@ export async function POST(req: NextRequest) {
     [type, title, description, auth.email]
   );
   const row = result.rows[0];
+  await logActivity({ adminEmail: auth.email, action: 'create_ticket', targetType: 'ticket', targetId: row.id, detail: title });
 
   await sendEmail({
     to: NOTIFY_EMAIL,

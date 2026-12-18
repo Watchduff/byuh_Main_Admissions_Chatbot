@@ -1,6 +1,7 @@
 import { pool } from '@/db/index';
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
+import { logActivity } from '@/lib/admin-console';
 import {
   ACTIVE_RUN_MINUTES,
   countQueued,
@@ -219,6 +220,12 @@ export async function POST(req: Request) {
         { status: 409 }
       );
     }
+    await logActivity({
+      adminEmail: auth.email,
+      action: 'start_scrape',
+      targetType: 'scrape',
+      detail: `${source ?? (sources ? sources.join(', ') : 'queued sites')}${result.error ? ' (failed)' : ''}`,
+    });
     if (result.error) {
       return NextResponse.json({ ok: false, ...result }, { status: 500 });
     }
