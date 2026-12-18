@@ -3,13 +3,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Check, Copy, MailPlus, UserMinus, Users, X } from 'lucide-react';
 import AdminPageHeader, { formatTimestamp } from '@/components/admin/AdminPageHeader';
-import { TEAMS } from '@/lib/teams';
 
 interface Member {
   id: string;
   email: string;
-  team: string | null;
-  teamLabel: string;
   createdAt: string;
   isYou: boolean;
 }
@@ -17,8 +14,6 @@ interface Member {
 interface Invite {
   id: number;
   email: string;
-  team: string | null;
-  teamLabel: string;
   invitedBy: string;
   expiresAt: string;
   createdAt: string;
@@ -28,21 +23,12 @@ const card = 'bg-white rounded-xl border shadow-sm';
 const border = { borderColor: '#e6e6e6' };
 const fieldStyle = { borderColor: '#e6e6e6', color: '#141414' };
 
-function TeamSelect({ value, onChange, id, disabled }: { value: string; onChange: (v: string) => void; id?: string; disabled?: boolean }) {
+/** Small grey label; every account is a full admin. */
+function AdminBadge() {
   return (
-    <select
-      id={id}
-      value={value}
-      disabled={disabled}
-      onChange={(e) => onChange(e.target.value)}
-      className="rounded-lg border px-2.5 py-1.5 text-[13px] outline-none bg-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-      style={fieldStyle}
-    >
-      {TEAMS.map((t) => (
-        <option key={t.id} value={t.id}>{t.label}</option>
-      ))}
-      <option value="">Admin (no team)</option>
-    </select>
+    <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full" style={{ background: '#f0f0f2', color: '#555' }}>
+      Admin
+    </span>
   );
 }
 
@@ -54,9 +40,8 @@ export default function TeamPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const [email, setEmail] = useState('');
-  const [team, setTeam] = useState(TEAMS[0]?.id ?? '');
   const [sending, setSending] = useState(false);
-  const [result, setResult] = useState<{ email: string; link?: string; teamLabel: string; alreadyHasAccount: boolean } | null>(null);
+  const [result, setResult] = useState<{ email: string; link?: string; alreadyHasAccount: boolean } | null>(null);
   const [copied, setCopied] = useState(false);
 
   const load = useCallback(async () => {
@@ -90,7 +75,7 @@ export default function TeamPage() {
       const res = await fetch('/api/admin/team', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, team: team || null }),
+        body: JSON.stringify({ email }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || `Failed: ${res.status}`);
@@ -101,25 +86,6 @@ export default function TeamPage() {
       setError(err instanceof Error ? err.message : 'Failed to give access');
     } finally {
       setSending(false);
-    }
-  }
-
-  async function changeTeam(m: Member, next: string) {
-    setBusyId(m.id);
-    setError(null);
-    try {
-      const res = await fetch(`/api/admin/team/${m.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ team: next || null }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || `Failed: ${res.status}`);
-      await load();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to change team');
-    } finally {
-      setBusyId(null);
     }
   }
 
@@ -200,12 +166,6 @@ export default function TeamPage() {
                 onBlur={(e) => { e.currentTarget.style.borderColor = '#e6e6e6'; }}
               />
             </div>
-            <div>
-              <label htmlFor="team-invite-team" className="block text-[11px] font-semibold uppercase tracking-wider mb-1" style={{ color: '#666' }}>
-                Team
-              </label>
-              <TeamSelect id="team-invite-team" value={team} onChange={setTeam} />
-            </div>
             <button
               type="submit"
               disabled={sending || !email.trim()}
@@ -216,19 +176,19 @@ export default function TeamPage() {
             </button>
           </form>
           <p className="px-4 pb-4 -mt-1 text-[12px]" style={{ color: '#888' }}>
-            {TEAMS.map((t) => `${t.label}: ${t.description}`).join(' ')} The link works once, for 7 days, and only for that email.
+            They get full admin rights. The link works once, for 7 days, and only for that email.
           </p>
 
           {result && (
             <div className="mx-4 mb-4 rounded-lg border px-3 py-3 text-[13px]" style={{ borderColor: 'rgba(34,139,34,0.3)', background: 'rgba(34,139,34,0.04)' }}>
               {result.alreadyHasAccount ? (
                 <p style={{ color: '#141414' }}>
-                  <strong>{result.email}</strong> already has an account. Their team is now <strong>{result.teamLabel}</strong>.
+                  <strong>{result.email}</strong> already has admin access. No link is needed.
                 </p>
               ) : (
                 <>
                   <p style={{ color: '#141414' }}>
-                    Send this link to <strong>{result.email}</strong> ({result.teamLabel}). It is shown only now.
+                    Send this link to <strong>{result.email}</strong>. It is shown only now.
                   </p>
                   <div className="mt-2 flex items-center gap-2">
                     <input
@@ -271,7 +231,7 @@ export default function TeamPage() {
                   <div className="text-[11px]" style={{ color: '#999' }}>Since {formatTimestamp(m.createdAt)}</div>
                 </div>
                 <div className="shrink-0 flex items-center gap-2">
-                  <TeamSelect value={m.team ?? ''} disabled={busyId === m.id} onChange={(v) => changeTeam(m, v)} />
+                  <AdminBadge />
                   {!m.isYou && (
                     <button
                       onClick={() => remove(m)}
@@ -305,7 +265,7 @@ export default function TeamPage() {
                   <div className="flex-1 min-w-0">
                     <div className="text-[14px] font-medium truncate" style={{ color: '#141414' }}>{i.email}</div>
                     <div className="text-[11px]" style={{ color: '#999' }}>
-                      {i.teamLabel} · invited by {i.invitedBy} · expires {formatTimestamp(i.expiresAt)}
+                      Admin · invited by {i.invitedBy} · expires {formatTimestamp(i.expiresAt)}
                     </div>
                   </div>
                   <button

@@ -50,7 +50,6 @@ export const ACTIVITY_ACTIONS = {
   delete_feedback: 'Deleted answer feedback',
   invite_admin: 'Invited someone to the admin panel',
   cancel_invite: 'Cancelled an admin invite',
-  change_team: "Changed someone's team",
   remove_admin: "Removed someone's admin access",
 } as const;
 

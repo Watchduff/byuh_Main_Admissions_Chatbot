@@ -17,7 +17,6 @@ export default function RegisterPage() {
   // Sign-up from an invite link (/register?invite=…, made on the Team access
   // page): no registration key, and the email is the one invited.
   const [inviteToken, setInviteToken] = useState<string | null>(null);
-  const [inviteTeam, setInviteTeam] = useState<string | null>(null);
   const [inviteError, setInviteError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -30,7 +29,6 @@ export default function RegisterPage() {
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || 'This invite link is not valid.');
         setEmail(data.email ?? '');
-        setInviteTeam(data.teamLabel ?? null);
       })
       .catch((err: Error) => setInviteError(err.message));
   }, []);
@@ -93,7 +91,7 @@ export default function RegisterPage() {
           </h1>
           <p className="text-[13px] mt-1" style={{ color: '#666' }}>
             {inviteToken
-              ? `You've been invited${inviteTeam ? ` as part of the ${inviteTeam}` : ''}. Choose a password to finish.`
+              ? "You've been invited as an admin. Choose a password to finish."
               : <>You&apos;ll need a registration key from an existing administrator.</>}
           </p>
         </div>

@@ -17,7 +17,7 @@ import { ADMIN_NAV_GROUPS, CHATBOT_NAV_ITEM, isNavActive, type AdminNavItem } fr
 const COLLAPSE_KEY = 'byuh_admin_sidebar_collapsed';
 const RED = '#ba0c2f';
 
-type AuthUser = { id: string; email: string; role: string; teamLabel?: string };
+type AuthUser = { id: string; email: string; role: string };
 
 export default function AdminSidebar() {
   const pathname = usePathname();
@@ -138,11 +138,7 @@ export default function AdminSidebar() {
           <div className="text-[12px] font-medium truncate" style={{ color: '#141414' }} title={user.email}>
             {user.email}
           </div>
-          {user.teamLabel && (
-            <div className="text-[11px] mt-0.5" style={{ color: '#666' }}>
-              {user.teamLabel}
-            </div>
-          )}
+
         </div>
       )}
     </aside>

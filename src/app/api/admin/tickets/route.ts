@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
 import { logActivity } from '@/lib/admin-console';
 import { sendEmail } from '@/lib/email';
-import { ticketTeamEmails } from '@/lib/team-access';
+import { adminEmails } from '@/lib/team-access';
 
 export const runtime = 'nodejs';
 
@@ -78,9 +78,9 @@ export async function POST(req: NextRequest) {
   const row = result.rows[0];
   await logActivity({ adminEmail: auth.email, action: 'create_ticket', targetType: 'ticket', targetId: row.id, detail: title });
 
-  // Tell the apps team and every IT Office member (Team access page). Each
+  // Tell the apps team and every admin (Team access page). Each
   // send is skipped quietly when email isn't set up (RESEND_API_KEY).
-  const recipients = [...new Set([NOTIFY_EMAIL, ...(await ticketTeamEmails())])];
+  const recipients = [...new Set([NOTIFY_EMAIL, ...(await adminEmails())])];
   await Promise.all(
     recipients.map((to) =>
       sendEmail({

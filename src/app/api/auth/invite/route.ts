@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authRateLimit } from '@/lib/auth-rate-limit';
 import { findOpenInvite } from '@/lib/team-access';
-import { teamLabel } from '@/lib/teams';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 // Look up an invite link for the sign-up page, so it can show the invited
-// email and team. Only someone holding the link's token can ask.
+// email. Only someone holding the link's token can ask.
 export async function GET(req: NextRequest) {
   const limited = authRateLimit(req, 'invite');
   if (limited) return limited;
@@ -20,5 +19,5 @@ export async function GET(req: NextRequest) {
       { status: 404 }
     );
   }
-  return NextResponse.json({ email: invite.email, teamLabel: invite.team ? teamLabel(invite.team) : null });
+  return NextResponse.json({ email: invite.email });
 }

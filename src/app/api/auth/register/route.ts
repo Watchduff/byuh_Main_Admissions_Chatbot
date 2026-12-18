@@ -13,8 +13,7 @@ const BAD_INVITE =
   'This invite link is not valid. It may have been used already or have expired. Ask an admin for a new one.';
 
 // Create an admin account. Either with the shared registration key, or with a
-// one-time invite link from the Team access page (`inviteToken`), which also
-// puts the account in the invite's team.
+// one-time invite link from the Team access page (`inviteToken`).
 export async function POST(req: Request) {
   const limited = authRateLimit(req, 'register');
   if (limited) return limited;
@@ -111,10 +110,10 @@ async function registerWithInvite(email: string, password: string, token: string
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const invite = await client.query<{ email: string; team: string | null }>(
+    const invite = await client.query<{ email: string }>(
       `UPDATE admin_invites SET used_at = NOW()
         WHERE token_hash = $1 AND used_at IS NULL AND expires_at > NOW()
-        RETURNING email, team`,
+        RETURNING email`,
       [hashInviteToken(token)]
     );
     const row = invite.rows[0];
@@ -130,10 +129,10 @@ async function registerWithInvite(email: string, password: string, token: string
       );
     }
     const result = await client.query<{ id: string; email: string; role: string }>(
-      `INSERT INTO users (email, password_hash, role, team)
-       VALUES ($1, $2, 'admin', $3)
+      `INSERT INTO users (email, password_hash, role)
+       VALUES ($1, $2, 'admin')
        RETURNING id, email, role`,
-      [email, passwordHash, row.team]
+      [email, passwordHash]
     );
     await client.query('COMMIT');
     const user = result.rows[0];
