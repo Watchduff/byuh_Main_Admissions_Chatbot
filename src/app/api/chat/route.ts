@@ -3,7 +3,7 @@ import {
   convertToModelMessages,
   createUIMessageStream,
   createUIMessageStreamResponse,
-  embed,
+  embedMany,
   jsonSchema,
   stepCountIs,
   streamText,
@@ -16,6 +16,7 @@ import { checkUsageLimits } from '@/lib/rate-limit';
 import { isSupportEnabled } from '@/lib/settings';
 import { buildSystemPrompt } from '@/prompt';
 import { rewriteForRetrieval, type RewriteMessage } from '@/lib/query-rewrite';
+import { mergeRetrieval } from '@/lib/merge-retrieval';
 import {
   shouldAskApplicantType,
   APPLICANT_TYPE_QUESTION,
@@ -139,12 +140,17 @@ export async function POST(req: Request) {
   const searchQuery = await rewriteForRetrieval(rewriteHistory);
 
   // Embed the rewritten standalone query so follow-ups retrieve against the
-  // full topic, not just the last short sentence.
-  const { embedding } = await embed({
-    model: embeddingModel,
-    value: searchQuery,
-  });
-  const embeddingStr = '[' + embedding.join(',') + ']';
+  // full topic, not just the last short sentence. When the rewrite differs
+  // from what the student typed, also search their own words (see
+  // mergeRetrieval for why) — one extra embedding in the same call.
+  const latestUserText =
+    [...rewriteHistory].reverse().find((m) => m.role === 'user')?.text.trim() ?? '';
+  const queries =
+    latestUserText && latestUserText.toLowerCase() !== searchQuery.trim().toLowerCase()
+      ? [searchQuery, latestUserText]
+      : [searchQuery];
+  const { embeddings } = await embedMany({ model: embeddingModel, values: queries });
+  const embeddingStrs = embeddings.map((e) => '[' + e.join(',') + ']');
 
   // Pure vector search across all subdomains. The rewritten query carries
   // enough topical signal that we no longer need to bias the ranking toward a
@@ -157,6 +163,8 @@ export async function POST(req: Request) {
   // related to the query; we still pass them to the LLM as context, but we
   // don't advertise them as citations to the user.
   const MAX_SOURCE_DISTANCE = 0.7;
+  // Results from the student's own words that are always kept (mergeRetrieval).
+  const ORIGINAL_WORDS_RESERVE = 5;
 
   const searchClient = await pool.connect();
   // IVFFlat with the default probes=1 searches only 1 of the index's 100 lists
@@ -168,14 +176,25 @@ export async function POST(req: Request) {
   let context = '';
   const sources: Array<{ url: string; title: string }> = [];
   try {
-    const result = await searchClient.query(
-      `SELECT content, url, title, source,
-              (embedding <=> $1::vector)::float AS raw_distance
-         FROM byuh_chunks
-         ORDER BY raw_distance ASC
-         LIMIT $2`,
-      [embeddingStr, TOP_K]
-    );
+    type ChunkRow = { id: number; content: string; url: string; title: string; source: string; raw_distance: number };
+    const searches: ChunkRow[][] = [];
+    for (const vec of embeddingStrs) {
+      const res = await searchClient.query<ChunkRow>(
+        `SELECT id, content, url, title, source,
+                (embedding <=> $1::vector)::float AS raw_distance
+           FROM byuh_chunks
+           ORDER BY raw_distance ASC
+           LIMIT $2`,
+        [vec, TOP_K]
+      );
+      searches.push(res.rows);
+    }
+    const result = {
+      rows:
+        searches.length > 1
+          ? mergeRetrieval(searches[0], searches[1], { limit: TOP_K, reserve: ORIGINAL_WORDS_RESERVE })
+          : searches[0],
+    };
     context = result.rows
       .map((r: { url: string; content: string; source: string }) =>
         `[From: ${r.url} (${r.source})]\n${r.content}`

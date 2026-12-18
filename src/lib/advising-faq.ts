@@ -130,7 +130,7 @@ function toIsoDate(mmddyyyy: string): string | null {
 
 function buildContent(questions: string[], answer: string, lastUpdated: string | null): string {
   return [
-    'Academic Advising — approved answer',
+    'BYU–Hawaii Academic Advising — approved answer',
     `Students ask: ${questions.join(' | ')}`,
     '',
     answer,
