@@ -49,6 +49,8 @@ export const AUTH_LIMITS = {
   register: 5,
   'forgot-password': 5,
   'reset-password': 10,
+  // Looking up an invite link on the sign-up page.
+  invite: 20,
 } as const;
 
 const WINDOW_MS = 15 * 60 * 1000;

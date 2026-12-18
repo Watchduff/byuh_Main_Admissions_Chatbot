@@ -3,6 +3,7 @@ import { config } from 'dotenv';
 import { REVIEW_TABLE_SQL } from './review-table';
 import { ADMIN_CONSOLE_SQL } from './admin-console-table';
 import { ANSWER_TRACE_SQL } from './trace-table';
+import { TEAM_SQL } from './team-table';
 config({ path: '.env' });
 
 async function migrate() {
@@ -358,6 +359,9 @@ async function migrate() {
 
     await client.query(ANSWER_TRACE_SQL);
     console.log('✓ answer_traces table ready');
+
+    await client.query(TEAM_SQL);
+    console.log('✓ users.team column and admin_invites table ready');
 
     console.log('Migrations complete!');
   } finally {

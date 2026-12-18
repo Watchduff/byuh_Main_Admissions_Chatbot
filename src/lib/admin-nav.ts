@@ -11,6 +11,7 @@ import {
   MessagesSquare,
   Ticket,
   Trash2,
+  Users,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -22,7 +23,7 @@ export type AdminNavItem = {
   label: string;
   icon: LucideIcon;
   /** Shows the pending-support count badge. */
-  notify?: 'support';
+  notify?: 'support' | 'tickets';
 };
 
 export type AdminNavGroup = { label: string; items: AdminNavItem[] };
@@ -50,7 +51,8 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
     label: 'System',
     items: [
-      { href: '/tickets', label: 'Support tickets', icon: Ticket },
+      { href: '/tickets', label: 'Support tickets', icon: Ticket, notify: 'tickets' },
+      { href: '/team', label: 'Team access', icon: Users },
       { href: '/version', label: 'Version', icon: GitCommitHorizontal },
     ],
   },

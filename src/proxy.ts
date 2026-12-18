@@ -7,7 +7,7 @@ import { NextRequest, NextResponse } from 'next/server';
 // server component runs.
 const PROTECTED_PAGES = [
   '/support', '/countries', '/conversations', '/monitor', '/scraping', '/version', '/reviews',
-  '/tickets', '/overview', '/trash', '/activity',
+  '/tickets', '/overview', '/trash', '/activity', '/team',
 ];
 
 const COOKIE_NAME = 'byuh_admin_session';
@@ -34,5 +34,6 @@ export const config = {
   matcher: [
     '/support/:path*', '/countries/:path*', '/conversations/:path*', '/monitor/:path*', '/scraping/:path*',
     '/version/:path*', '/reviews/:path*', '/tickets/:path*', '/overview/:path*', '/trash/:path*', '/activity/:path*',
+    '/team/:path*',
   ],
 };

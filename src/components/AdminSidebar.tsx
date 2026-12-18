@@ -17,12 +17,14 @@ import { ADMIN_NAV_GROUPS, CHATBOT_NAV_ITEM, isNavActive, type AdminNavItem } fr
 const COLLAPSE_KEY = 'byuh_admin_sidebar_collapsed';
 const RED = '#ba0c2f';
 
-type AuthUser = { id: string; email: string; role: string };
+type AuthUser = { id: string; email: string; role: string; teamLabel?: string };
 
 export default function AdminSidebar() {
   const pathname = usePathname();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [collapsed, setCollapsed] = useState(false);
+  // Open support tickets, shown as a count on "Support tickets".
+  const [openTickets, setOpenTickets] = useState(0);
 
   useEffect(() => {
     // Read the saved preference after mount so server and client HTML match.
@@ -44,6 +46,21 @@ export default function AdminSidebar() {
       cancelled = true;
     };
   }, [pathname]);
+
+  // Refresh the open-ticket count on every page change, once signed in.
+  useEffect(() => {
+    if (user?.role !== 'admin') return;
+    let cancelled = false;
+    fetch('/api/admin/tickets?status=open', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((rows: unknown[]) => {
+        if (!cancelled) setOpenTickets(Array.isArray(rows) ? rows.length : 0);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.role, pathname]);
 
   function toggleCollapsed() {
     setCollapsed((v) => {
@@ -101,7 +118,13 @@ export default function AdminSidebar() {
               </div>
             )}
             {group.items.map((item) => (
-              <NavLink key={item.href} item={item} pathname={pathname} collapsed={collapsed} />
+              <NavLink
+                key={item.href}
+                item={item}
+                pathname={pathname}
+                collapsed={collapsed}
+                count={item.notify === 'tickets' ? openTickets : 0}
+              />
             ))}
           </div>
         ))}
@@ -115,6 +138,11 @@ export default function AdminSidebar() {
           <div className="text-[12px] font-medium truncate" style={{ color: '#141414' }} title={user.email}>
             {user.email}
           </div>
+          {user.teamLabel && (
+            <div className="text-[11px] mt-0.5" style={{ color: '#666' }}>
+              {user.teamLabel}
+            </div>
+          )}
         </div>
       )}
     </aside>
@@ -125,10 +153,13 @@ function NavLink({
   item,
   pathname,
   collapsed,
+  count = 0,
 }: {
   item: AdminNavItem;
   pathname: string | null;
   collapsed: boolean;
+  /** Number shown as a small badge (e.g. open tickets); hidden when 0. */
+  count?: number;
 }) {
   const active = isNavActive(pathname, item.href);
   const Icon = item.icon;
@@ -154,8 +185,17 @@ function NavLink({
         />
       )}
       <Icon size={15} className="shrink-0" />
-      {!collapsed && <span className="truncate">{item.label}</span>}
+      {!collapsed && <span className="truncate flex-1">{item.label}</span>}
       {collapsed && <span className="sr-only">{item.label}</span>}
+      {count > 0 && (
+        <span
+          className={`text-[10px] font-semibold rounded-full px-1.5 leading-[16px] tabular-nums ${collapsed ? 'absolute top-1 right-1' : ''}`}
+          style={{ background: RED, color: 'white' }}
+          aria-label={`${count} open`}
+        >
+          {count}
+        </span>
+      )}
     </Link>
   );
 }

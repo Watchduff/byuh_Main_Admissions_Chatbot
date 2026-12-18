@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -14,6 +14,26 @@ export default function RegisterPage() {
   const [registrationKey, setRegistrationKey] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // Sign-up from an invite link (/register?invite=…, made on the Team access
+  // page): no registration key, and the email is the one invited.
+  const [inviteToken, setInviteToken] = useState<string | null>(null);
+  const [inviteTeam, setInviteTeam] = useState<string | null>(null);
+  const [inviteError, setInviteError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const token = new URLSearchParams(window.location.search).get('invite');
+    if (!token) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the invite link
+    setInviteToken(token);
+    fetch(`/api/auth/invite?token=${encodeURIComponent(token)}`, { cache: 'no-store' })
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'This invite link is not valid.');
+        setEmail(data.email ?? '');
+        setInviteTeam(data.teamLabel ?? null);
+      })
+      .catch((err: Error) => setInviteError(err.message));
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -27,13 +47,17 @@ export default function RegisterPage() {
       const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, confirmPassword, registrationKey }),
+        body: JSON.stringify(
+          inviteToken
+            ? { email, password, confirmPassword, inviteToken }
+            : { email, password, confirmPassword, registrationKey }
+        ),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         throw new Error(data.error || `Failed: ${res.status}`);
       }
-      router.replace('/support');
+      router.replace(inviteToken ? '/tickets' : '/support');
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to register.');
@@ -68,9 +92,17 @@ export default function RegisterPage() {
             Create an admin account
           </h1>
           <p className="text-[13px] mt-1" style={{ color: '#666' }}>
-            You&apos;ll need a registration key from an existing administrator.
+            {inviteToken
+              ? `You've been invited${inviteTeam ? ` as part of the ${inviteTeam}` : ''}. Choose a password to finish.`
+              : <>You&apos;ll need a registration key from an existing administrator.</>}
           </p>
         </div>
+
+        {inviteError && (
+          <div className="bg-red-50 border border-red-200 text-red-800 rounded-lg px-3 py-2 text-[13px]">
+            {inviteError}
+          </div>
+        )}
 
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-800 rounded-lg px-3 py-2 text-[13px]">
@@ -88,6 +120,7 @@ export default function RegisterPage() {
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            readOnly={!!inviteToken}
             className="w-full rounded-lg border px-3 py-2 text-[14px] outline-none transition-colors"
             style={{ borderColor: '#e6e6e6', color: '#141414' }}
             onFocus={(e) => { e.currentTarget.style.borderColor = '#ba0c2f'; e.currentTarget.style.boxShadow = '0 0 0 1px #ba0c2f'; }}
@@ -137,6 +170,7 @@ export default function RegisterPage() {
           />
         </div>
 
+        {!inviteToken && (
         <div>
           <label htmlFor="register-field-4" className="block text-[11px] font-semibold uppercase tracking-wider mb-1" style={{ color: '#666' }}>
             Registration key
@@ -154,10 +188,11 @@ export default function RegisterPage() {
             required
           />
         </div>
+        )}
 
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || !!inviteError}
           className="w-full flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-white text-[14px] font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           style={{ background: '#ba0c2f' }}
           onMouseEnter={(e) => { if (!e.currentTarget.disabled) e.currentTarget.style.background = '#9e1b34'; }}

@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
 import { logActivity } from '@/lib/admin-console';
 import { sendEmail } from '@/lib/email';
+import { ticketTeamEmails } from '@/lib/team-access';
 
 export const runtime = 'nodejs';
 
@@ -77,11 +78,18 @@ export async function POST(req: NextRequest) {
   const row = result.rows[0];
   await logActivity({ adminEmail: auth.email, action: 'create_ticket', targetType: 'ticket', targetId: row.id, detail: title });
 
-  await sendEmail({
-    to: NOTIFY_EMAIL,
-    subject: `[BYUH Support Ticket] ${title}`,
-    text: `A new ${type === 'bug' ? 'bug report' : 'feature request'} was filed by ${auth.email}.\n\n${title}\n\n${description}`,
-  });
+  // Tell the apps team and every IT Office member (Team access page). Each
+  // send is skipped quietly when email isn't set up (RESEND_API_KEY).
+  const recipients = [...new Set([NOTIFY_EMAIL, ...(await ticketTeamEmails())])];
+  await Promise.all(
+    recipients.map((to) =>
+      sendEmail({
+        to,
+        subject: `[BYUH Support Ticket] ${title}`,
+        text: `A new ${type === 'bug' ? 'bug report' : 'feature request'} was filed by ${auth.email}.\n\n${title}\n\n${description}`,
+      })
+    )
+  );
 
   return NextResponse.json(
     {

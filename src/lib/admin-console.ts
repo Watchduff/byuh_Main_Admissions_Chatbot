@@ -48,6 +48,10 @@ export const ACTIVITY_ACTIONS = {
   update_country: 'Edited country criteria',
   delete_country: 'Deleted country criteria',
   delete_feedback: 'Deleted answer feedback',
+  invite_admin: 'Invited someone to the admin panel',
+  cancel_invite: 'Cancelled an admin invite',
+  change_team: "Changed someone's team",
+  remove_admin: "Removed someone's admin access",
 } as const;
 
 export type ActivityAction = keyof typeof ACTIVITY_ACTIONS;
@@ -60,7 +64,8 @@ export type ActivityTarget =
   | 'setting'
   | 'scrape'
   | 'country'
-  | 'feedback';
+  | 'feedback'
+  | 'user';
 
 /** Longest detail string stored, in characters. */
 const MAX_DETAIL = 300;
