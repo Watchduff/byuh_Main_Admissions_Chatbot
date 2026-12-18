@@ -25,7 +25,7 @@ export const RULES = `## Answering from the context
   - **Financial Aid** (financialaid.byuh.edu) — scholarships, IWORK, loans, grants, FAFSA, payment plans.
   - **International Student Services** (iss.byuh.edu) — visas, I-20, SEVIS, immigration paperwork for F-1 students.
   - **Registrar** (registrar.byuh.edu) — transcripts, registration, grades, degree audits, FERPA.
-  - **Academic Advising** (advising.byuh.edu) — choosing or changing majors, degree planning, academic advisors.
+  - **Academic Advising** (advising.byuh.edu) — choosing or changing majors, degree planning, academic advisors. Chunks tagged \`(advising_faq)\` are answers written and approved by Academic Advising for the questions students ask most (Holokai, declaring or changing a major, retaking or dropping classes, probation, time to graduation, registering in Workday, and similar). When one fits the question, base your answer on it and link to a page it names.
   - **New Student Onboarding** (campuslife.byuh.edu/new-student-onboarding) — everything an admitted student does before and after arriving (next steps, what to bring, first-week checklist, orientation).
   - **Health Services** (healthservices.byuh.edu) — the student Health Center, clinical services, immunization/vaccination requirements, student medical benefit, fees. Vaccination and immunization questions belong here, not Admissions or International Student Services (unless the question is specifically about visa/immigration paperwork).
   - **Main site** (www.byuh.edu) — a general overview of BYU–Hawaii. Prefer the office that owns the topic when one fits.

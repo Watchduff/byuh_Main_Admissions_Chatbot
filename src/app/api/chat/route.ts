@@ -194,9 +194,12 @@ export async function POST(req: Request) {
       raw_distance: number;
     }>) {
       if (r.raw_distance > MAX_SOURCE_DISTANCE) continue;
-      if (seen.has(r.url)) continue;
-      seen.add(r.url);
-      sources.push({ url: r.url, title: r.title || r.url });
+      // Academic Advising answers are stored as "<page>#advising-faq-<id>"
+      // (see src/lib/advising-faq.ts); show the student the page itself, once.
+      const url = r.url.replace(/#advising-faq-[^#]*$/, '');
+      if (seen.has(url)) continue;
+      seen.add(url);
+      sources.push({ url, title: r.title || url });
     }
     // Cap shown sources so the UI doesn't get overwhelmed.
     if (sources.length > 5) sources.length = 5;

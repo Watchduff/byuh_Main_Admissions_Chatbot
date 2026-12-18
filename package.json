@@ -10,7 +10,9 @@
     "db:migrate": "tsx src/db/migrate.ts",
     "ingest": "tsx src/scripts/ingest.ts",
     "seed:countries": "tsx src/scripts/seed-country-criteria.ts",
-    "test:admin": "tsx --test tests/admin/*.test.ts"
+    "test:admin": "tsx --test tests/admin/*.test.ts",
+    "test:advising": "tsx --test tests/advising/*.test.ts",
+    "ingest:advising-faq": "tsx src/scripts/ingest-advising-faq.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "^3.0.147",
