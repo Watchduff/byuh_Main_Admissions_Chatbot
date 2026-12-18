@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chatbotCategories, chatbotLabel, currentChatbot, isChatbotId } from '../../src/lib/chatbots';
+import { CHATBOTS, chatbotCategories, chatbotLabel, currentChatbot, isChatbotId } from '../../src/lib/chatbots';
+import { DEPARTMENTS } from '../../src/lib/departments';
 
 test('currentChatbot defaults to admissions', () => {
   assert.equal(currentChatbot({}), 'admissions');
@@ -21,14 +22,21 @@ test('isChatbotId only accepts safe ids', () => {
 });
 
 test('chatbotLabel uses the list, then title-cases unknown ids', () => {
-  assert.equal(chatbotLabel('financial_aid'), 'Financial Aid');
+  assert.equal(chatbotLabel('financial_aid'), 'Financial Aid & Student Finances');
   assert.equal(chatbotLabel('career_services'), 'Career Services');
 });
 
 test('chatbotCategories lists every chatbot, then extra ids found in the data', () => {
   const cats = chatbotCategories({ admissions: 12, career_services: 2 });
-  assert.deepEqual(
-    cats.map((c) => [c.id, c.count]),
-    [['admissions', 12], ['financial_aid', 0], ['advising', 0], ['housing', 0], ['career_services', 2]]
-  );
+  assert.equal(cats.length, DEPARTMENTS.length + 1);
+  assert.deepEqual(cats.map((c) => c.id), [...DEPARTMENTS.map((d) => d.id), 'career_services']);
+  assert.equal(cats[0].count, 12);
+  assert.equal(cats.at(-1)?.count, 2);
+});
+
+test('the chatbots are the main departments, and old chatbot ids still work', () => {
+  assert.deepEqual(CHATBOTS.map((c) => c.id), DEPARTMENTS.map((d) => d.id));
+  for (const id of ['admissions', 'financial_aid', 'advising', 'housing']) {
+    assert.ok(CHATBOTS.some((c) => c.id === id), id);
+  }
 });

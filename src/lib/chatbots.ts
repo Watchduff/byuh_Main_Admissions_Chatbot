@@ -5,20 +5,22 @@
 //
 // Each site says which chatbot it is with the CHATBOT environment variable,
 // for example CHATBOT=financial_aid. A site without it is Admissions, so the
-// admissions site needs no change. To add a chatbot, add it to CHATBOTS below
-// and set CHATBOT on its site. Browser-safe: no database or Node imports.
+// admissions site needs no change. The chatbots are the main departments in
+// src/lib/departments.ts; a site's CHATBOT value is its department id.
+// Browser-safe: no database or Node imports.
+
+import { DEPARTMENTS } from './departments';
 
 export interface Chatbot {
   id: string;
   label: string;
 }
 
-export const CHATBOTS: readonly Chatbot[] = [
-  { id: 'admissions', label: 'Admissions' },
-  { id: 'financial_aid', label: 'Financial Aid' },
-  { id: 'advising', label: 'Academic Advising' },
-  { id: 'housing', label: 'Housing' },
-];
+/**
+ * One chatbot per main BYU–Hawaii department, in the same order and with the
+ * same ids and names as the scraper's departments (src/lib/departments.ts).
+ */
+export const CHATBOTS: readonly Chatbot[] = DEPARTMENTS.map((d) => ({ id: d.id, label: d.label }));
 
 export const DEFAULT_CHATBOT = 'admissions';
 
