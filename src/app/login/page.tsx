@@ -9,7 +9,10 @@ import { LogIn } from 'lucide-react';
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get('next') || '/support';
+  // Only go back to a page on this site after signing in: an outside address
+  // in ?next= could send an admin to a look-alike page.
+  const requested = searchParams.get('next') ?? '';
+  const next = /^\/(?![\/\\])/.test(requested) ? requested : '/support';
   const justReset = searchParams.get('reset') === '1';
 
   const [email, setEmail] = useState('');

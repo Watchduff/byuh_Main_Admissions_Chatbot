@@ -11,7 +11,7 @@ const MIN_PASSWORD_LENGTH = 8;
 // Finish a password reset: swap in the new password for the token's user,
 // burn the token, and sign the user out everywhere.
 export async function POST(req: Request) {
-  const limited = authRateLimit(req, 'reset-password');
+  const limited = await authRateLimit(req, 'reset-password');
   if (limited) return limited;
 
   const body = (await req.json().catch(() => ({}))) as {

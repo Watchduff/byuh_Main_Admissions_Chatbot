@@ -15,7 +15,7 @@ const RESEND_COOLDOWN_SECONDS = 60;
 // response is identical whether or not the email has an account, so the form
 // can't be used to discover which emails are registered.
 export async function POST(req: Request) {
-  const limited = authRateLimit(req, 'forgot-password');
+  const limited = await authRateLimit(req, 'forgot-password');
   if (limited) return limited;
 
   const body = (await req.json().catch(() => ({}))) as { email?: string };

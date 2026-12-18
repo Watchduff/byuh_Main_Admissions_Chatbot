@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
   const auth = await requireAdmin();
   if (auth instanceof NextResponse) return auth;
 
-  const body = (await req.json()) as { type?: string; title?: string; description?: string };
+  const body = (await req.json().catch(() => ({}))) as { type?: string; title?: string; description?: string };
   const type = body.type;
   const title = body.title?.trim();
   const description = body.description?.trim();

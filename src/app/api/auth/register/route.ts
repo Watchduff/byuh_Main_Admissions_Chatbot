@@ -3,6 +3,7 @@ import { authRateLimit } from '@/lib/auth-rate-limit';
 import { pool } from '@/db/index';
 import { createSession, hashPassword, timingSafeStringEqual } from '@/lib/auth';
 import { ensureTeamSchema, hashInviteToken } from '@/lib/team-access';
+import { logActivity } from '@/lib/admin-console';
 
 export const runtime = 'nodejs';
 
@@ -15,7 +16,7 @@ const BAD_INVITE =
 // Create an admin account. Either with the shared registration key, or with a
 // one-time invite link from the Team access page (`inviteToken`).
 export async function POST(req: Request) {
-  const limited = authRateLimit(req, 'register');
+  const limited = await authRateLimit(req, 'register');
   if (limited) return limited;
 
   const body = (await req.json().catch(() => ({}))) as {
@@ -84,6 +85,15 @@ export async function POST(req: Request) {
     );
     const user = result.rows[0];
     await createSession(user.id);
+    // New admin accounts show up in the Activity log, so a sign-up with a
+    // leaked registration key can't go unnoticed.
+    await logActivity({
+      adminEmail: user.email,
+      action: 'create_account',
+      targetType: 'user',
+      targetId: user.id,
+      detail: 'Signed up with the registration key',
+    });
     return NextResponse.json({ user });
   } catch (err) {
     if (isDuplicate(err)) {
@@ -110,10 +120,10 @@ async function registerWithInvite(email: string, password: string, token: string
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const invite = await client.query<{ email: string }>(
+    const invite = await client.query<{ email: string; invited_by: string }>(
       `UPDATE admin_invites SET used_at = NOW()
         WHERE token_hash = $1 AND used_at IS NULL AND expires_at > NOW()
-        RETURNING email`,
+        RETURNING email, invited_by`,
       [hashInviteToken(token)]
     );
     const row = invite.rows[0];
@@ -137,6 +147,13 @@ async function registerWithInvite(email: string, password: string, token: string
     await client.query('COMMIT');
     const user = result.rows[0];
     await createSession(user.id);
+    await logActivity({
+      adminEmail: user.email,
+      action: 'create_account',
+      targetType: 'user',
+      targetId: user.id,
+      detail: `Signed up with an invite from ${row.invited_by}`,
+    });
     return NextResponse.json({ user });
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {});

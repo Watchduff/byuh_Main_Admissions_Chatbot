@@ -56,7 +56,7 @@ export async function POST(req: Request) {
   const auth = await requireAdmin();
   if (auth instanceof NextResponse) return auth;
 
-  const body = (await req.json()) as {
+  const body = (await req.json().catch(() => ({}))) as {
     region?: string | null;
     country?: string;
     currentAcademicCriteria?: string | null;

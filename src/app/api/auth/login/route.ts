@@ -6,7 +6,7 @@ import { createSession, verifyPassword } from '@/lib/auth';
 export const runtime = 'nodejs';
 
 export async function POST(req: Request) {
-  const limited = authRateLimit(req, 'login');
+  const limited = await authRateLimit(req, 'login');
   if (limited) return limited;
 
   const body = (await req.json().catch(() => ({}))) as {

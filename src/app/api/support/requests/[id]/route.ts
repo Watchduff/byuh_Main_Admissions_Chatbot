@@ -1,6 +1,6 @@
 import { pool } from '@/db/index';
 import { NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/auth';
+import { isUuid, requireAdmin } from '@/lib/auth';
 import { logActivity } from '@/lib/admin-console';
 
 export const runtime = 'nodejs';
@@ -16,7 +16,10 @@ export async function PATCH(
   if (auth instanceof NextResponse) return auth;
 
   const { id } = await params;
-  const body = (await req.json()) as { answer?: string; answeredBy?: string };
+  if (!isUuid(id)) {
+    return NextResponse.json({ error: 'Request not found or already answered' }, { status: 404 });
+  }
+  const body = (await req.json().catch(() => ({}))) as { answer?: string; answeredBy?: string };
   const answer = body.answer?.trim();
   const answeredBy = body.answeredBy?.trim() || null;
 

@@ -1,6 +1,6 @@
 import { pool } from '@/db/index';
 import { NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/auth';
+import { isUuid, requireAdmin } from '@/lib/auth';
 import { logActivity } from '@/lib/admin-console';
 
 export const runtime = 'nodejs';
@@ -15,6 +15,7 @@ export async function PATCH(
   if (auth instanceof NextResponse) return auth;
 
   const { id } = await params;
+  if (!isUuid(id)) return NextResponse.json({ error: 'Ticket not found' }, { status: 404 });
   const body = (await req.json().catch(() => ({}))) as { status?: string };
   if (body.status !== 'closed') {
     return NextResponse.json({ error: 'only status "closed" is supported' }, { status: 400 });

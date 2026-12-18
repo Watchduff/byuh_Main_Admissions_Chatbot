@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 // Look up an invite link for the sign-up page, so it can show the invited
 // email. Only someone holding the link's token can ask.
 export async function GET(req: NextRequest) {
-  const limited = authRateLimit(req, 'invite');
+  const limited = await authRateLimit(req, 'invite');
   if (limited) return limited;
 
   const token = req.nextUrl.searchParams.get('token') ?? '';

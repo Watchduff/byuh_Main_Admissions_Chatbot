@@ -1,18 +1,30 @@
 import { pool } from '@/db/index';
 import { getOrCreateSessionId } from '@/lib/session';
 import { NextRequest, NextResponse } from 'next/server';
+import { isUuid } from '@/lib/auth';
 
 export const runtime = 'nodejs';
 
+// A conversation's messages, for the visitor who owns it. Another visitor's
+// conversation (or one an admin moved to the trash) reads as empty, so knowing
+// a conversation id is not enough to read it.
 export async function GET(req: NextRequest) {
-  await getOrCreateSessionId(); // ensure session cookie exists
+  const sessionId = await getOrCreateSessionId();
   const conversationId = req.nextUrl.searchParams.get('conversationId');
-  if (!conversationId) {
+  if (!isUuid(conversationId)) {
     return NextResponse.json({ messages: [], pendingSupport: false });
   }
 
   const client = await pool.connect();
   try {
+    const owned = await client.query(
+      'SELECT 1 FROM conversations WHERE id = $1 AND session_id = $2 AND deleted_at IS NULL',
+      [conversationId, sessionId]
+    );
+    if (owned.rows.length === 0) {
+      return NextResponse.json({ messages: [], pendingSupport: false });
+    }
+
     const result = await client.query(
       'SELECT id, role, content, sources FROM chat_messages WHERE conversation_id = $1 ORDER BY created_at ASC',
       [conversationId]

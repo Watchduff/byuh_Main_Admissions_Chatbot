@@ -76,7 +76,7 @@ export async function PATCH(
   const id = parseId(idRaw);
   if (id === null) return NextResponse.json({ error: 'invalid id' }, { status: 400 });
 
-  const body = (await req.json()) as Partial<{
+  const body = (await req.json().catch(() => ({}))) as Partial<{
     region: string | null;
     country: string;
     currentAcademicCriteria: string | null;

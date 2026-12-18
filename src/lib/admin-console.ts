@@ -48,6 +48,7 @@ export const ACTIVITY_ACTIONS = {
   update_country: 'Edited country criteria',
   delete_country: 'Deleted country criteria',
   delete_feedback: 'Deleted answer feedback',
+  create_account: 'Created an admin account',
   invite_admin: 'Invited someone to the admin panel',
   cancel_invite: 'Cancelled an admin invite',
   remove_admin: "Removed someone's admin access",

@@ -56,6 +56,17 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Every page except the embeddable chat: no other site may show it
+        // in a frame, so admin pages can't be overlaid to trick a click.
+        source: "/((?!embed$|embed\\.js$).*)",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none';" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+      {
         // The embeddable chat surface. `frame-ancestors` both *permits* the
         // approved BYU–Hawaii origins to frame it and *blocks* everyone else
         // (replacing the implicit allow-all and any X-Frame-Options DENY).

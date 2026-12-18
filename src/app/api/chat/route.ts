@@ -12,6 +12,8 @@ import {
 } from 'ai';
 import { pool } from '@/db/index';
 import { getOrCreateSessionId } from '@/lib/session';
+import { isUuid } from '@/lib/auth';
+import { ensureAdminConsoleSchema } from '@/lib/admin-console';
 import { checkUsageLimits } from '@/lib/rate-limit';
 import { isSupportEnabled } from '@/lib/settings';
 import { buildSystemPrompt } from '@/prompt';
@@ -34,9 +36,25 @@ function extractText(m: UIMessage): string {
 }
 
 export async function POST(req: Request) {
-  const { messages, conversationId }: { messages: UIMessage[]; conversationId: string } = await req.json();
+  const body = (await req.json().catch(() => ({}))) as { messages?: UIMessage[]; conversationId?: string };
+  const messages: UIMessage[] = Array.isArray(body.messages) ? body.messages : [];
+  const conversationId = body.conversationId;
   const sessionId = await getOrCreateSessionId();
   const startedAt = Date.now();
+
+  // Only the visitor who started a conversation can add to it, and not once
+  // an admin has moved it to the trash.
+  if (!isUuid(conversationId) || messages.length === 0) {
+    return Response.json({ error: 'conversation not found' }, { status: 404 });
+  }
+  await ensureAdminConsoleSchema();
+  const owned = await pool.query(
+    'SELECT 1 FROM conversations WHERE id = $1 AND session_id = $2 AND deleted_at IS NULL',
+    [conversationId, sessionId]
+  );
+  if (owned.rows.length === 0) {
+    return Response.json({ error: 'conversation not found' }, { status: 404 });
+  }
 
   // Pilot usage limits. No-op (and no DB queries) unless USAGE_LIMITS_ENABLED
   // is set — see src/lib/rate-limit.ts and docs/usage-limits.md. When a limit
