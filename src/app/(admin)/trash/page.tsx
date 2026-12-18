@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Bookmark, RotateCcw, Trash2 } from 'lucide-react';
 import AdminPageHeader, { formatTimestamp } from '@/components/admin/AdminPageHeader';
+import ChatbotBadge from '@/components/admin/ChatbotBadge';
 
 interface TrashedConversation {
   id: string;
@@ -12,6 +13,7 @@ interface TrashedConversation {
   deletedAt: string;
   deletedBy: string | null;
   flagged: boolean;
+  chatbot: string;
   messageCount: number;
 }
 
@@ -136,7 +138,8 @@ export default function TrashPage() {
                     {c.title}
                   </Link>
                 </div>
-                <p className="mt-1 text-[11px]" style={{ color: '#999' }}>
+                <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px]" style={{ color: '#999' }}>
+                  <ChatbotBadge chatbot={c.chatbot} />
                   {c.messageCount} message{c.messageCount === 1 ? '' : 's'} · Moved to trash {formatTimestamp(c.deletedAt)}
                   {c.deletedBy ? ` by ${c.deletedBy}` : ''}
                 </p>

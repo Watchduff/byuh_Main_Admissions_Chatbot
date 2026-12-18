@@ -19,9 +19,10 @@ export async function GET() {
     deleted_at: string;
     deleted_by: string | null;
     flagged: boolean;
+    chatbot: string;
     message_count: string;
   }>(
-    `SELECT c.id, c.title, c.created_at, c.deleted_at, c.deleted_by, c.flagged,
+    `SELECT c.id, c.title, c.created_at, c.deleted_at, c.deleted_by, c.flagged, c.chatbot,
             (SELECT COUNT(*) FROM chat_messages m WHERE m.conversation_id = c.id) AS message_count
        FROM conversations c
       WHERE c.deleted_at IS NOT NULL
@@ -37,6 +38,7 @@ export async function GET() {
       deletedAt: r.deleted_at,
       deletedBy: r.deleted_by,
       flagged: r.flagged,
+      chatbot: r.chatbot,
       messageCount: Number(r.message_count),
     })),
   });

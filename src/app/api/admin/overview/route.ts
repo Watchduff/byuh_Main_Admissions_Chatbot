@@ -1,14 +1,16 @@
 import { pool } from '@/db/index';
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
 import { ACTIVITY_ACTIONS, ensureAdminConsoleSchema } from '@/lib/admin-console';
 import { countTopics } from '@/lib/admin-topics';
 import { ensureReviewsTable } from '@/lib/reviews';
+import { chatbotLabel, isChatbotId } from '@/lib/chatbots';
 
 export const runtime = 'nodejs';
 
 // At-a-glance numbers for the admin Overview page. Days and months are in
-// Hawaii time. Read-only.
+// Hawaii time. Read-only. `?chatbot=<id>` limits every figure except the
+// admin activity list to one chatbot's conversations (src/lib/chatbots.ts).
 const TZ = 'Pacific/Honolulu';
 
 /**
@@ -21,10 +23,18 @@ const MINUTES_PER_CONVERSATION = 15;
 /** Most opening questions read for the "Top topics" card. */
 const TOPIC_SAMPLE = 2000;
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   const auth = await requireAdmin();
   if (auth instanceof NextResponse) return auth;
   await Promise.all([ensureAdminConsoleSchema(), ensureReviewsTable()]);
+
+  const chatbotParam = req.nextUrl.searchParams.get('chatbot');
+  const chatbot = isChatbotId(chatbotParam) ? chatbotParam : null;
+  // Every query below that takes `params` uses $1 when a chatbot is chosen.
+  const params = chatbot ? [chatbot] : [];
+  /** SQL condition: the conversation in `column` belongs to the chosen chatbot. */
+  const inChatbot = (column: string) =>
+    chatbot ? `${column} IN (SELECT id FROM conversations WHERE chatbot = $1)` : 'TRUE';
 
   // Start of today, yesterday and this month in Hawaii, as timestamptz.
   const bounds = `
@@ -40,27 +50,37 @@ export async function GET() {
               firsts AS (
                 SELECT cm.conversation_id, MIN(cm.created_at) AS started_at
                   FROM chat_messages cm
+                 WHERE ${inChatbot('cm.conversation_id')}
                  GROUP BY cm.conversation_id
               )
          SELECT COUNT(*) AS total,
                 COUNT(*) FILTER (WHERE f.started_at >= b.today_start) AS today,
                 COUNT(*) FILTER (WHERE f.started_at >= b.yesterday_start AND f.started_at < b.today_start) AS yesterday
-           FROM firsts f, b`
+           FROM firsts f, b`,
+        params
       ),
       client.query<{ conversations: string; questions: string; escalated: string }>(
         `WITH b AS (SELECT ${bounds})
          SELECT COUNT(DISTINCT cm.conversation_id) AS conversations,
                 COUNT(*) FILTER (WHERE cm.role = 'user') AS questions,
                 (SELECT COUNT(DISTINCT h.conversation_id) FROM human_help_requests h, b
-                  WHERE h.created_at >= b.month_start) AS escalated
+                  WHERE h.created_at >= b.month_start
+                    AND ${inChatbot('h.conversation_id')}) AS escalated
            FROM chat_messages cm, b
-          WHERE cm.created_at >= b.month_start`
+          WHERE cm.created_at >= b.month_start
+            AND ${inChatbot('cm.conversation_id')}`,
+        params
       ),
       client.query<{ pending_support: string; open_reviews: string; flagged: string; trashed: string }>(
-        `SELECT (SELECT COUNT(*) FROM human_help_requests WHERE status = 'pending') AS pending_support,
-                (SELECT COUNT(*) FROM answer_reviews WHERE status = 'open') AS open_reviews,
-                (SELECT COUNT(*) FROM conversations WHERE flagged AND deleted_at IS NULL) AS flagged,
-                (SELECT COUNT(*) FROM conversations WHERE deleted_at IS NOT NULL) AS trashed`
+        `SELECT (SELECT COUNT(*) FROM human_help_requests
+                  WHERE status = 'pending' AND ${inChatbot('conversation_id')}) AS pending_support,
+                (SELECT COUNT(*) FROM answer_reviews
+                  WHERE status = 'open' AND ${inChatbot('conversation_id')}) AS open_reviews,
+                (SELECT COUNT(*) FROM conversations
+                  WHERE flagged AND deleted_at IS NULL AND ${inChatbot('id')}) AS flagged,
+                (SELECT COUNT(*) FROM conversations
+                  WHERE deleted_at IS NOT NULL AND ${inChatbot('id')}) AS trashed`,
+        params
       ),
       // The opening question of each conversation started this month.
       client.query<{ content: string }>(
@@ -68,13 +88,15 @@ export async function GET() {
          SELECT DISTINCT ON (cm.conversation_id) cm.content
            FROM chat_messages cm, b
           WHERE cm.role = 'user'
+            AND ${inChatbot('cm.conversation_id')}
             AND cm.conversation_id IN (
               SELECT conversation_id FROM chat_messages
                GROUP BY conversation_id
               HAVING MIN(created_at) >= (SELECT month_start FROM b)
             )
           ORDER BY cm.conversation_id, cm.created_at ASC
-          LIMIT ${TOPIC_SAMPLE}`
+          LIMIT ${TOPIC_SAMPLE}`,
+        params
       ),
       client.query<{
         id: number;
@@ -95,6 +117,7 @@ export async function GET() {
     const handled = Math.max(0, monthConversations - monthEscalated);
 
     return NextResponse.json({
+      chatbot: chatbot ? { id: chatbot, label: chatbotLabel(chatbot) } : null,
       conversations: {
         total: Number(volume.rows[0]?.total ?? 0),
         today: Number(volume.rows[0]?.today ?? 0),

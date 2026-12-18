@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
 import { ensureReviewsTable } from '@/lib/reviews';
 import { csvResponse, ensureAdminConsoleSchema } from '@/lib/admin-console';
+import { chatbotCategories, chatbotLabel, isChatbotId } from '@/lib/chatbots';
 
 export const runtime = 'nodejs';
 
@@ -13,8 +14,10 @@ const EXPORT_LIMIT = 5000;
 // Each row carries a message count, last-activity timestamp, and the 👍/👎
 // tallies so staff can spot the conversations worth reading. Empty
 // conversations (created but never messaged) and conversations in the trash
-// are hidden. `?flagged=1` keeps only flagged ones; `?format=csv` returns every
-// matching conversation (up to EXPORT_LIMIT) as a CSV download instead.
+// are hidden. `?chatbot=<id>` keeps one chatbot's conversations (see
+// src/lib/chatbots.ts); `?flagged=1` keeps only flagged ones; `?format=csv`
+// returns every matching conversation (up to EXPORT_LIMIT) as a CSV download.
+// The JSON reply also counts conversations per chatbot for the category tabs.
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin();
   if (auth instanceof NextResponse) return auth;
@@ -22,6 +25,8 @@ export async function GET(req: NextRequest) {
 
   const q = req.nextUrl.searchParams.get('q')?.trim();
   const flaggedOnly = req.nextUrl.searchParams.get('flagged') === '1';
+  const chatbotParam = req.nextUrl.searchParams.get('chatbot');
+  const chatbot = isChatbotId(chatbotParam) ? chatbotParam : null;
   const asCsv = req.nextUrl.searchParams.get('format') === 'csv';
 
   // Pagination: 1-based page index with a bounded page size so the list stays
@@ -42,11 +47,18 @@ export async function GET(req: NextRequest) {
       conditions.push(`c.title ILIKE $${filterParams.length}`);
     }
     if (flaggedOnly) conditions.push('c.flagged');
+    // Same filters without the chatbot one, for the per-chatbot counts.
+    const whereAllChatbots = `WHERE ${conditions.join(' AND ')}`;
+    const allChatbotsParams = [...filterParams];
+    if (chatbot) {
+      filterParams.push(chatbot);
+      conditions.push(`c.chatbot = $${filterParams.length}`);
+    }
     const where = `WHERE ${conditions.join(' AND ')}`;
 
     if (asCsv) {
       const rows = await client.query(
-        `SELECT c.id, c.title, c.created_at, c.flagged,
+        `SELECT c.id, c.title, c.created_at, c.flagged, c.chatbot,
                 COUNT(m.id)                                  AS message_count,
                 COUNT(m.id) FILTER (WHERE m.role = 'user')   AS questions,
                 MAX(m.created_at)                            AS last_message_at,
@@ -65,10 +77,10 @@ export async function GET(req: NextRequest) {
       );
       const today = new Date().toISOString().slice(0, 10);
       return csvResponse(
-        `conversations-${today}.csv`,
-        ['Conversation ID', 'Title', 'Started', 'Last message', 'Messages', 'Questions', 'Thumbs up', 'Thumbs down', 'Open reviews', 'Flagged'],
+        `conversations-${chatbot ? `${chatbot}-` : ''}${today}.csv`,
+        ['Conversation ID', 'Chatbot', 'Title', 'Started', 'Last message', 'Messages', 'Questions', 'Thumbs up', 'Thumbs down', 'Open reviews', 'Flagged'],
         rows.rows.map((r) => [
-          r.id, r.title, r.created_at, r.last_message_at, r.message_count, r.questions,
+          r.id, chatbotLabel(r.chatbot), r.title, r.created_at, r.last_message_at, r.message_count, r.questions,
           r.thumbs_up, r.thumbs_down, r.open_reviews, r.flagged ? 'yes' : 'no',
         ])
       );
@@ -89,8 +101,18 @@ export async function GET(req: NextRequest) {
     );
     const total = Number(countResult.rows[0]?.total ?? 0);
 
+    const perChatbot = await client.query<{ chatbot: string; total: string }>(
+      `SELECT c.chatbot, COUNT(DISTINCT c.id) AS total
+         FROM conversations c
+         JOIN chat_messages m ON m.conversation_id = c.id
+         ${whereAllChatbots}
+         GROUP BY c.chatbot`,
+      allChatbotsParams
+    );
+    const counts = Object.fromEntries(perChatbot.rows.map((r) => [r.chatbot, Number(r.total)]));
+
     const result = await client.query(
-      `SELECT c.id, c.title, c.created_at, c.flagged,
+      `SELECT c.id, c.title, c.created_at, c.flagged, c.chatbot,
               COUNT(m.id)                              AS message_count,
               MAX(m.created_at)                        AS last_message_at,
               COUNT(*) FILTER (WHERE mf.rating = 'up')   AS thumbs_up,
@@ -117,6 +139,7 @@ export async function GET(req: NextRequest) {
       thumbs_down: string;
       open_reviews: string;
       flagged: boolean;
+      chatbot: string;
     }) => ({
       id: r.id,
       title: r.title,
@@ -127,6 +150,7 @@ export async function GET(req: NextRequest) {
       thumbsDown: Number(r.thumbs_down),
       openReviews: Number(r.open_reviews),
       flagged: r.flagged,
+      chatbot: r.chatbot,
     }));
 
     return NextResponse.json({
@@ -135,6 +159,7 @@ export async function GET(req: NextRequest) {
       page,
       pageSize,
       totalPages: Math.max(1, Math.ceil(total / pageSize)),
+      chatbots: chatbotCategories(counts),
     });
   } finally {
     client.release();

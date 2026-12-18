@@ -1,5 +1,5 @@
 // Schema for the admin console additions: the activity log, plus the
-// `flagged` and `deleted_at` (trash) columns on conversations. Everything is
+// `flagged`, `deleted_at` (trash) and `chatbot` columns on conversations. Everything is
 // additive and idempotent, so it is safe to run against a database that older
 // code is still using. Kept apart from src/lib/admin-console.ts so the
 // migration script can import it without opening a database pool.
@@ -9,6 +9,11 @@ export const ADMIN_CONSOLE_SQL = `
   ALTER TABLE conversations ADD COLUMN IF NOT EXISTS deleted_by TEXT;
   CREATE INDEX IF NOT EXISTS conversations_deleted_at_idx
     ON conversations (deleted_at) WHERE deleted_at IS NOT NULL;
+
+  -- Which chatbot site the conversation came from (see src/lib/chatbots.ts).
+  -- Conversations saved before this column existed were all Admissions.
+  ALTER TABLE conversations ADD COLUMN IF NOT EXISTS chatbot TEXT NOT NULL DEFAULT 'admissions';
+  CREATE INDEX IF NOT EXISTS conversations_chatbot_idx ON conversations (chatbot);
 
   CREATE TABLE IF NOT EXISTS admin_activity_log (
     id SERIAL PRIMARY KEY,

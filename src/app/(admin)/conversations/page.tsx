@@ -23,6 +23,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import AdminMenu from '@/components/AdminMenu';
+import ChatbotBadge from '@/components/admin/ChatbotBadge';
 
 interface ConversationSummary {
   id: string;
@@ -34,6 +35,13 @@ interface ConversationSummary {
   thumbsDown: number;
   openReviews: number;
   flagged: boolean;
+  chatbot: string;
+}
+
+interface ChatbotCategory {
+  id: string;
+  label: string;
+  count: number;
 }
 
 interface Review {
@@ -62,6 +70,7 @@ interface Transcript {
   title: string;
   createdAt: string;
   flagged: boolean;
+  chatbot: string;
   deletedAt: string | null;
   messages: TranscriptMessage[];
 }
@@ -72,6 +81,7 @@ interface ConversationsResponse {
   page: number;
   pageSize: number;
   totalPages: number;
+  chatbots: ChatbotCategory[];
 }
 
 const PAGE_SIZE = 10;
@@ -226,6 +236,9 @@ export default function ConversationsPage() {
   const [loading, setLoading] = useState(false);
   const [query, setQuery] = useState('');
   const [flaggedOnly, setFlaggedOnly] = useState(false);
+  // '' = every chatbot; otherwise one chatbot id (src/lib/chatbots.ts).
+  const [chatbot, setChatbot] = useState('');
+  const [categories, setCategories] = useState<ChatbotCategory[]>([]);
   const [actionBusy, setActionBusy] = useState(false);
 
   const [page, setPage] = useState(1);
@@ -237,13 +250,14 @@ export default function ConversationsPage() {
   const [transcriptLoading, setTranscriptLoading] = useState(false);
   const [reviewingId, setReviewingId] = useState<number | null>(null);
 
-  const loadConversations = useCallback(async (q: string, p: number, flagged: boolean) => {
+  const loadConversations = useCallback(async (q: string, p: number, flagged: boolean, bot: string) => {
     setLoading(true);
     setError(null);
     try {
       const sp = new URLSearchParams();
       if (q.trim()) sp.set('q', q.trim());
       if (flagged) sp.set('flagged', '1');
+      if (bot) sp.set('chatbot', bot);
       sp.set('page', String(p));
       sp.set('pageSize', String(PAGE_SIZE));
       const res = await fetch(`/api/admin/conversations?${sp.toString()}`);
@@ -252,6 +266,7 @@ export default function ConversationsPage() {
       setConversations(data.conversations);
       setTotalPages(data.totalPages);
       setTotal(data.total);
+      setCategories(data.chatbots ?? []);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load conversations');
       setConversations([]);
@@ -262,23 +277,24 @@ export default function ConversationsPage() {
     }
   }, []);
 
-  // Reset to the first page whenever the search query or flag filter changes.
+  // Reset to the first page whenever the search query, flag filter or chatbot changes.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- load/reset on change, same pattern as the chat page
     setPage(1);
-  }, [query, flaggedOnly]);
+  }, [query, flaggedOnly, chatbot]);
 
-  // Load conversations on mount and whenever the page, filter or (debounced) query changes.
+  // Load conversations on mount and whenever the page, filters or (debounced) query changes.
   useEffect(() => {
-    const t = setTimeout(() => loadConversations(query, page, flaggedOnly), 300);
+    const t = setTimeout(() => loadConversations(query, page, flaggedOnly, chatbot), 300);
     return () => clearTimeout(t);
-  }, [query, page, flaggedOnly, loadConversations]);
+  }, [query, page, flaggedOnly, chatbot, loadConversations]);
 
   // CSV of every conversation matching the current search and filter.
   const exportHref = (() => {
     const sp = new URLSearchParams({ format: 'csv' });
     if (query.trim()) sp.set('q', query.trim());
     if (flaggedOnly) sp.set('flagged', '1');
+    if (chatbot) sp.set('chatbot', chatbot);
     return `/api/admin/conversations?${sp.toString()}`;
   })();
 
@@ -300,12 +316,12 @@ export default function ConversationsPage() {
       if (action === 'trash') {
         setSelectedId(null);
         setTranscript(null);
-        await loadConversations(query, page, flaggedOnly);
+        await loadConversations(query, page, flaggedOnly, chatbot);
       } else {
         const flagged = action === 'flag';
         setTranscript((t) => t && { ...t, flagged });
         if (flaggedOnly && !flagged) {
-          await loadConversations(query, page, flaggedOnly);
+          await loadConversations(query, page, flaggedOnly, chatbot);
         } else {
           setConversations((list) => list?.map((c) => (c.id === selectedId ? { ...c, flagged } : c)) ?? list);
         }
@@ -315,7 +331,7 @@ export default function ConversationsPage() {
     } finally {
       setActionBusy(false);
     }
-  }, [selectedId, query, page, flaggedOnly, loadConversations]);
+  }, [selectedId, query, page, flaggedOnly, chatbot, loadConversations]);
 
   const openConversation = useCallback(async (id: string) => {
     setSelectedId(id);
@@ -374,7 +390,7 @@ export default function ConversationsPage() {
             </p>
           </div>
           <button
-            onClick={() => loadConversations(query, page, flaggedOnly)}
+            onClick={() => loadConversations(query, page, flaggedOnly, chatbot)}
             className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-medium text-white/90 hover:text-white border border-white/20 hover:bg-white/10 transition-colors cursor-pointer"
             title="Refresh"
           >
@@ -395,6 +411,24 @@ export default function ConversationsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-5">
           {/* ─── List pane ─── */}
           <section className={`${selectedId ? 'hidden lg:block' : 'block'}`}>
+            <label htmlFor="chatbot-filter" className="block text-[11px] font-semibold uppercase tracking-wider mb-1" style={{ color: '#666' }}>
+              Chatbot
+            </label>
+            <select
+              id="chatbot-filter"
+              value={chatbot}
+              onChange={(e) => setChatbot(e.target.value)}
+              className="w-full mb-3 rounded-lg border px-3 py-2 text-[14px] outline-none transition-colors bg-white cursor-pointer"
+              style={{ borderColor: '#e6e6e6', color: '#141414' }}
+              onFocus={(e) => { e.currentTarget.style.borderColor = '#ba0c2f'; }}
+              onBlur={(e) => { e.currentTarget.style.borderColor = '#e6e6e6'; }}
+            >
+              <option value="">All chatbots ({categories.reduce((n, c) => n + c.count, 0)})</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>{c.label} ({c.count})</option>
+              ))}
+            </select>
+
             <div className="relative mb-3">
               <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: '#999' }} />
               <input
@@ -436,7 +470,7 @@ export default function ConversationsPage() {
                 <MessagesSquare size={28} className="mx-auto mb-2 text-gray-300" />
                 <p className="text-sm font-medium" style={{ color: '#141414' }}>No conversations</p>
                 <p className="text-xs mt-1" style={{ color: '#666' }}>
-                  {query ? 'Nothing matches your search.' : flaggedOnly ? 'No conversations are flagged.' : 'Visitor chats will appear here.'}
+                  {query ? 'Nothing matches your search.' : flaggedOnly ? 'No conversations are flagged.' : chatbot ? 'This chatbot has no conversations yet.' : 'Visitor chats will appear here.'}
                 </p>
               </div>
             )}
@@ -480,6 +514,7 @@ export default function ConversationsPage() {
                       </div>
                     </div>
                     <div className="mt-1 flex items-center gap-2 text-[11px]" style={{ color: '#999' }}>
+                      {!chatbot && <ChatbotBadge chatbot={c.chatbot} />}
                       <span>{c.messageCount} message{c.messageCount === 1 ? '' : 's'}</span>
                       <span>·</span>
                       <span className="truncate">{formatTimestamp(c.lastMessageAt)}</span>
@@ -539,7 +574,8 @@ export default function ConversationsPage() {
                       {transcript?.title ?? 'Loading…'}
                     </h2>
                     {transcript && (
-                      <p className="text-[11px] mt-0.5" style={{ color: '#999' }}>
+                      <p className="flex flex-wrap items-center gap-1.5 text-[11px] mt-0.5" style={{ color: '#999' }}>
+                        <ChatbotBadge chatbot={transcript.chatbot} />
                         Started {formatTimestamp(transcript.createdAt)} · {transcript.messages.length} messages
                       </p>
                     )}

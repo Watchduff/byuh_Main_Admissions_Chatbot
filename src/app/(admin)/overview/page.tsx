@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Bookmark, ClipboardCheck, History, Inbox, Tags, Trash2 } from 'lucide-react';
 import AdminPageHeader, { formatTimestamp } from '@/components/admin/AdminPageHeader';
+import { CHATBOTS } from '@/lib/chatbots';
 
 interface OverviewResponse {
   conversations: { total: number; today: number; yesterday: number };
@@ -96,12 +97,15 @@ export default function OverviewPage() {
   const [data, setData] = useState<OverviewResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // '' = every chatbot; otherwise one chatbot id (src/lib/chatbots.ts).
+  const [chatbot, setChatbot] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/admin/overview', { cache: 'no-store' });
+      const qs = chatbot ? `?chatbot=${encodeURIComponent(chatbot)}` : '';
+      const res = await fetch(`/api/admin/overview${qs}`, { cache: 'no-store' });
       if (!res.ok) throw new Error(`Failed: ${res.status}`);
       setData(await res.json());
     } catch (e) {
@@ -109,7 +113,7 @@ export default function OverviewPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [chatbot]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- initial load, same pattern as the other admin pages
@@ -131,6 +135,24 @@ export default function OverviewPage() {
         {error && (
           <div className="mb-4 bg-red-50 border border-red-200 text-red-800 rounded-lg px-4 py-3 text-sm">{error}</div>
         )}
+
+        <div className="mb-4 flex items-center gap-2">
+          <label htmlFor="overview-chatbot" className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: '#666' }}>
+            Chatbot
+          </label>
+          <select
+            id="overview-chatbot"
+            value={chatbot}
+            onChange={(e) => setChatbot(e.target.value)}
+            className="rounded-lg border px-3 py-1.5 text-[13px] outline-none bg-white cursor-pointer"
+            style={{ borderColor: '#e6e6e6', color: '#141414' }}
+          >
+            <option value="">All chatbots</option>
+            {CHATBOTS.map((c) => (
+              <option key={c.id} value={c.id}>{c.label}</option>
+            ))}
+          </select>
+        </div>
 
         {!data && loading && (
           <p className="text-center py-16 text-sm" style={{ color: '#999' }}>

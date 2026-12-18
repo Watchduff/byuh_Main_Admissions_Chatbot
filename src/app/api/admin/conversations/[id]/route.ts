@@ -32,10 +32,11 @@ export async function GET(
       title: string;
       created_at: string;
       flagged: boolean;
+      chatbot: string;
       deleted_at: string | null;
       deleted_by: string | null;
     }>(
-      'SELECT id, title, created_at, flagged, deleted_at, deleted_by FROM conversations WHERE id = $1',
+      'SELECT id, title, created_at, flagged, deleted_at, deleted_by, chatbot FROM conversations WHERE id = $1',
       [id]
     );
     if (conv.rows.length === 0) {
@@ -97,6 +98,7 @@ export async function GET(
       title: conv.rows[0].title,
       createdAt: conv.rows[0].created_at,
       flagged: conv.rows[0].flagged,
+      chatbot: conv.rows[0].chatbot,
       deletedAt: conv.rows[0].deleted_at,
       deletedBy: conv.rows[0].deleted_by,
       messages,

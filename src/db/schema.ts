@@ -92,6 +92,8 @@ export const conversations = pgTable('conversations', {
   flagged: boolean('flagged').notNull().default(false),
   deletedAt: timestamp('deleted_at', { withTimezone: true }),
   deletedBy: text('deleted_by'),
+  // Which chatbot site the conversation came from (src/lib/chatbots.ts).
+  chatbot: text('chatbot').notNull().default('admissions'),
 });
 
 export const chatMessages = pgTable('chat_messages', {
