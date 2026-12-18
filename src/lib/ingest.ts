@@ -377,7 +377,7 @@ async function ingestSite(site: SiteConfig, deadline?: number): Promise<SiteResu
 /** Embed one page and swap it in for that URL's old chunks. Returns the chunk count. */
 async function savePage(page: ScrapedPage): Promise<number> {
   const pageChunks = chunkText(page.content);
-  console.log(`Processing ${page.url} → ${pageChunks.length} chunks [${page.source}]`);
+  console.log(`Processing ${page.url} → ${pageChunks.length} chunks [${page.source} → ${page.department}]`);
   const limit = pLimit(EMBED_CONCURRENCY);
   const embeddings = await Promise.all(
     pageChunks.map((chunk) =>

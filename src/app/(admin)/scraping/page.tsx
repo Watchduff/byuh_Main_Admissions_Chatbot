@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import {
   AlertTriangle,
@@ -14,10 +14,12 @@ import {
   XCircle,
 } from 'lucide-react';
 import AdminMenu from '@/components/AdminMenu';
+import { DEPARTMENTS, departmentLabel } from '@/lib/departments';
 
 interface Subdomain {
   source: string;
   label: string;
+  department: string;
   baseUrl: string;
   pathPrefix: string | null;
   chunks: number;
@@ -394,6 +396,35 @@ export default function ScrapingPage() {
   const allSources = data?.subdomains.map((s) => s.source) ?? [];
   const allSelected = allSources.length > 0 && allSources.every((src) => selected.has(src));
 
+  // Sites grouped under their main department (src/lib/departments.ts), in
+  // the order the departments are listed there.
+  const departmentGroups = (() => {
+    const subs = data?.subdomains ?? [];
+    const order = DEPARTMENTS.map((d) => d.id);
+    const ids = [...new Set(subs.map((s) => s.department))].sort(
+      (a, b) => (order.indexOf(a) + 1 || 999) - (order.indexOf(b) + 1 || 999)
+    );
+    return ids.map((id) => ({
+      id,
+      label: departmentLabel(id),
+      covers: DEPARTMENTS.find((d) => d.id === id)?.covers ?? '',
+      sites: subs.filter((s) => s.department === id),
+    }));
+  })();
+
+  // Tick or untick every site in one department.
+  function toggleDepartment(sources: string[]) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      const all = sources.every((src) => next.has(src));
+      for (const src of sources) {
+        if (all) next.delete(src);
+        else next.add(src);
+      }
+      return next;
+    });
+  }
+
   return (
     <div className="min-h-dvh" style={{ background: '#f6f6f8' }}>
       <header className="px-4 sm:px-6 py-4 shadow-sm" style={{ background: '#ba0c2f' }}>
@@ -528,7 +559,7 @@ export default function ScrapingPage() {
               Subdomains scraped
             </h2>
             <span className="text-[11px]" style={{ color: '#999' }}>
-              ({data?.subdomains.length ?? 0})
+              ({data?.subdomains.length ?? 0} in {departmentGroups.length} departments)
             </span>
           </div>
           <div className="overflow-x-auto">
@@ -555,7 +586,35 @@ export default function ScrapingPage() {
                 </tr>
               </thead>
               <tbody className="divide-y" style={{ borderColor: '#f5f5f5' }}>
-                {data?.subdomains.map((s) => (
+                {departmentGroups.map((g) => {
+                  const groupSources = g.sites.map((s) => s.source);
+                  const groupSelected = groupSources.every((src) => selected.has(src));
+                  const groupPages = g.sites.reduce((n, s) => n + s.pages, 0);
+                  return (
+                <Fragment key={g.id}>
+                  <tr style={{ background: '#fafafb' }}>
+                    <td className="pl-4 py-2 w-8">
+                      <input
+                        type="checkbox"
+                        aria-label={`Select every site in ${g.label}`}
+                        checked={groupSelected}
+                        disabled={!!busy}
+                        onChange={() => toggleDepartment(groupSources)}
+                        className="cursor-pointer disabled:cursor-not-allowed"
+                        style={{ accentColor: '#ba0c2f' }}
+                      />
+                    </td>
+                    <td colSpan={6} className="px-4 py-2">
+                      <span className="text-[12px] font-semibold uppercase tracking-wider" style={{ color: '#ba0c2f' }}>
+                        {g.label}
+                      </span>
+                      <span className="ml-2 text-[11px]" style={{ color: '#999' }}>
+                        {g.sites.length} site{g.sites.length === 1 ? '' : 's'} · {groupPages.toLocaleString()} pages
+                        {g.covers ? ` · ${g.covers}` : ''}
+                      </span>
+                    </td>
+                  </tr>
+                {g.sites.map((s) => (
                   <tr
                     key={s.source}
                     className="align-top"
@@ -674,6 +733,9 @@ export default function ScrapingPage() {
                     </td>
                   </tr>
                 ))}
+                </Fragment>
+                  );
+                })}
                 {(!data || data.subdomains.length === 0) && (
                   <tr>
                     <td colSpan={7} className="px-4 py-8 text-center text-[13px]" style={{ color: '#999' }}>

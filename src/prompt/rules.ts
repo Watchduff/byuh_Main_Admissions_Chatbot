@@ -19,6 +19,7 @@ export const RULES = `## Answering from the context
   - Share an office's contact details (phone, email, or location) from the context in only two cases: the student asks for them (e.g. "what is the phone number for Student Housing?"), or the context has no page that answers the question but does have the contact details of the office that owns the topic.
 
 ## Which office owns the topic
+- **Each context entry names its main department** (\`[From: <url> (<source>) · Department: <name>]\`). Use it to see at a glance which part of BYU–Hawaii a page belongs to. Prefer entries from the department that owns the student's question, and when you point the student somewhere, name that department and its own office page.
 - **Pick the office that actually owns the topic** when forming your answer and when suggesting a webpage. Do NOT default to any one office — not Admissions, not the main site — for a question another office owns. Use this mapping:
   - **Admissions** (admissions.byuh.edu) — getting into BYU–Hawaii: applying, admission requirements, deadlines, eligibility, required documents.
   - **Student Housing** (studenthousing.byuh.edu) — dorms, hales, TVA, roommates, on-campus living.

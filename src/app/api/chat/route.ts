@@ -17,6 +17,7 @@ import { isSupportEnabled } from '@/lib/settings';
 import { buildSystemPrompt } from '@/prompt';
 import { rewriteForRetrieval, type RewriteMessage } from '@/lib/query-rewrite';
 import { mergeRetrieval } from '@/lib/merge-retrieval';
+import { departmentForPage, departmentLabel } from '@/lib/departments';
 import { saveTrace, traceChunks, type TraceChunk, type TraceToolCall } from '@/lib/answer-trace';
 import {
   shouldAskApplicantType,
@@ -211,7 +212,7 @@ export async function POST(req: Request) {
     };
     context = result.rows
       .map((r: { url: string; content: string; source: string }) =>
-        `[From: ${r.url} (${r.source})]\n${r.content}`
+        `[From: ${r.url} (${r.source}) · Department: ${departmentLabel(departmentForPage(r.source, r.url))}]\n${r.content}`
       )
       .join('\n\n---\n\n');
 

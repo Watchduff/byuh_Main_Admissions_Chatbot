@@ -1,5 +1,6 @@
 import axios from 'axios';
 import * as cheerio from 'cheerio';
+import { departmentForPage } from './departments';
 
 export interface SiteConfig {
   /** Stable identifier stored alongside each chunk in the DB. */
@@ -24,6 +25,9 @@ export interface SiteConfig {
  *
  * Keep `source` values stable — they are persisted in `byuh_chunks.source`
  * and are tagged on each retrieved chunk so the model knows which office a page came from.
+ *
+ * Every site also belongs to one main department (src/lib/departments.ts).
+ * A new site must be added there too; tests/admin/departments.test.ts checks.
  */
 export const SITE_CONFIGS: SiteConfig[] = [
   {
@@ -610,6 +614,8 @@ export interface ScrapedPage {
   title: string;
   content: string;
   source: string;
+  /** Main department the page is filed under (src/lib/departments.ts). */
+  department: string;
 }
 
 /**
@@ -703,7 +709,13 @@ export async function crawlSite(
     }
 
     if (page && page !== 'blocked' && page !== 'failed') {
-      await onPage({ url: page.url, title: page.title, content: page.content, source: site.source });
+      await onPage({
+        url: page.url,
+        title: page.title,
+        content: page.content,
+        source: site.source,
+        department: departmentForPage(site.source, page.url),
+      });
       console.log(`  -> ${page.title || url} (${page.content.length} chars)`);
 
       for (const link of page.links) {

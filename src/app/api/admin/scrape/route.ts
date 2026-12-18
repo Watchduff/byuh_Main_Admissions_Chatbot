@@ -11,6 +11,7 @@ import {
   runIngestBatch,
 } from '@/lib/ingest';
 import { SITE_CONFIGS } from '@/lib/scraper';
+import { departmentForPage } from '@/lib/departments';
 
 export const runtime = 'nodejs';
 // Each POST runs one time-boxed batch (budgeted at 270s) inline. A full
@@ -126,6 +127,7 @@ export async function GET() {
       return {
         source: s.source,
         label: s.label,
+        department: departmentForPage(s.source, s.baseUrl),
         baseUrl: s.baseUrl,
         // Only present when the crawl is scoped to a section of the site.
         pathPrefix: s.pathPrefix ?? null,
