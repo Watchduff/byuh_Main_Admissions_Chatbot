@@ -17,6 +17,7 @@ import { isSupportEnabled } from '@/lib/settings';
 import { buildSystemPrompt } from '@/prompt';
 import { rewriteForRetrieval, type RewriteMessage } from '@/lib/query-rewrite';
 import { mergeRetrieval } from '@/lib/merge-retrieval';
+import { saveTrace, traceChunks, type TraceChunk, type TraceToolCall } from '@/lib/answer-trace';
 import {
   shouldAskApplicantType,
   APPLICANT_TYPE_QUESTION,
@@ -34,6 +35,7 @@ function extractText(m: UIMessage): string {
 export async function POST(req: Request) {
   const { messages, conversationId }: { messages: UIMessage[]; conversationId: string } = await req.json();
   const sessionId = await getOrCreateSessionId();
+  const startedAt = Date.now();
 
   // Pilot usage limits. No-op (and no DB queries) unless USAGE_LIMITS_ENABLED
   // is set — see src/lib/rate-limit.ts and docs/usage-limits.md. When a limit
@@ -121,6 +123,16 @@ export async function POST(req: Request) {
             data: { messageId: saved.rows[0].id },
             transient: true,
           });
+          await saveTrace(saved.rows[0].id, {
+            kind: 'applicant_type_question',
+            question: [...rewriteHistory].reverse().find((m) => m.role === 'user')?.text ?? '',
+            searchQueries: [],
+            chunks: [],
+            toolCalls: [],
+            supportEnabled: null,
+            model: null,
+            durationMs: Date.now() - startedAt,
+          });
         } finally {
           saveClient.release();
         }
@@ -175,6 +187,8 @@ export async function POST(req: Request) {
   await searchClient.query('SET ivfflat.probes = 10');
   let context = '';
   const sources: Array<{ url: string; title: string }> = [];
+  // For the admin answer trace (src/lib/answer-trace.ts).
+  let tracedChunks: TraceChunk[] = [];
   try {
     type ChunkRow = { id: number; content: string; url: string; title: string; source: string; raw_distance: number };
     const searches: ChunkRow[][] = [];
@@ -205,13 +219,8 @@ export async function POST(req: Request) {
     // don't cite, e.g., a financial-aid loan page on an admissions GPA
     // question (which is exactly what users were complaining about).
     const seen = new Set<string>();
-    for (const r of result.rows as Array<{
-      url: string;
-      title: string;
-      content: string;
-      source: string;
-      raw_distance: number;
-    }>) {
+    const sourceChunkIds: number[] = [];
+    for (const r of result.rows) {
       if (r.raw_distance > MAX_SOURCE_DISTANCE) continue;
       // Academic Advising answers are stored as "<page>#advising-faq-<id>"
       // (see src/lib/advising-faq.ts); show the student the page itself, once.
@@ -219,9 +228,16 @@ export async function POST(req: Request) {
       if (seen.has(url)) continue;
       seen.add(url);
       sources.push({ url, title: r.title || url });
+      sourceChunkIds.push(r.id);
     }
     // Cap shown sources so the UI doesn't get overwhelmed.
     if (sources.length > 5) sources.length = 5;
+    tracedChunks = traceChunks(
+      result.rows,
+      new Set(searches[0].map((r) => r.id)),
+      new Set((searches[1] ?? []).map((r) => r.id)),
+      new Set(sourceChunkIds.slice(0, sources.length))
+    );
   } finally {
     searchClient.release();
   }
@@ -398,6 +414,25 @@ export async function POST(req: Request) {
           type: 'data-persisted',
           data: { messageId: saved.rows[0].id },
           transient: true,
+        });
+
+        const steps = await textResult.steps;
+        const toolCalls: TraceToolCall[] = steps.flatMap((step) =>
+          step.toolCalls.map((call) => ({
+            tool: call.toolName,
+            input: call.input,
+            output: step.toolResults.find((r) => r.toolCallId === call.toolCallId)?.output ?? null,
+          }))
+        );
+        await saveTrace(saved.rows[0].id, {
+          kind: 'answer',
+          question: latestUserText,
+          searchQueries: queries,
+          chunks: tracedChunks,
+          toolCalls,
+          supportEnabled,
+          model: chatModel.modelId,
+          durationMs: Date.now() - startedAt,
         });
       } finally {
         saveClient.release();

@@ -2,6 +2,7 @@ import { Pool } from 'pg';
 import { config } from 'dotenv';
 import { REVIEW_TABLE_SQL } from './review-table';
 import { ADMIN_CONSOLE_SQL } from './admin-console-table';
+import { ANSWER_TRACE_SQL } from './trace-table';
 config({ path: '.env' });
 
 async function migrate() {
@@ -354,6 +355,9 @@ async function migrate() {
 
     await client.query(ADMIN_CONSOLE_SQL);
     console.log('✓ admin_activity_log table and conversation flag/trash columns ready');
+
+    await client.query(ANSWER_TRACE_SQL);
+    console.log('✓ answer_traces table ready');
 
     console.log('Migrations complete!');
   } finally {

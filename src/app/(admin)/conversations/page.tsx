@@ -16,6 +16,7 @@ import {
   MessagesSquare,
   RefreshCw,
   Download,
+  FileSearch,
   Search,
   ThumbsDown,
   ThumbsUp,
@@ -664,6 +665,14 @@ export default function ConversationsPage() {
                               >
                                 <Flag size={12} /> Review this answer
                               </button>
+                              <Link
+                                href={`/conversations/trace/${m.id}`}
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[12px] font-medium transition-colors hover:bg-black/5"
+                                style={{ color: '#666' }}
+                                title="See what the assistant searched for and the information it was given"
+                              >
+                                <FileSearch size={12} /> How this was answered
+                              </Link>
                               {m.reviews.length > 0 && (
                                 <Link href="/reviews" className="text-[12px] font-medium hover:underline" style={{ color: '#946f0a' }}>
                                   Open review list →
