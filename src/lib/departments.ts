@@ -152,11 +152,16 @@ export const DEPARTMENTS: readonly Department[] = [
     ],
   },
   {
+    id: 'oit',
+    label: 'OIT (Office of Information Technology)',
+    covers: 'Wi-Fi and housing internet, Okta and passwords, email and Office 365, computer labs and printing, IT help tickets, phishing and security',
+    sources: ['office_of_information_technology'],
+  },
+  {
     id: 'operations',
     label: 'Campus Operations (employees)',
-    covers: 'IT, facilities, construction, printing, purchasing, travel, room scheduling',
+    covers: 'Facilities, construction, printing, purchasing, travel, room scheduling',
     sources: [
-      'office_of_information_technology',
       'facilities_management',
       'construction',
       'print_services',
