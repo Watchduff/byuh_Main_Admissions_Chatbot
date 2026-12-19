@@ -1,7 +1,8 @@
 import { pool } from '@/db/index';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
-import { csvResponse } from '@/lib/admin-console';
+import { csvResponse, ensureAdminConsoleSchema } from '@/lib/admin-console';
+import { chatbotFilter } from '@/lib/chatbot-filter';
 
 export const runtime = 'nodejs';
 
@@ -15,6 +16,12 @@ export async function GET(req: NextRequest) {
   if (auth instanceof NextResponse) return auth;
 
   const sp = req.nextUrl.searchParams;
+  await ensureAdminConsoleSchema();
+  // `?chatbot=<id>` limits the totals to one chatbot. Its id is $2 here,
+  // because $1 is the year.
+  const { chatbot } = chatbotFilter(sp.get('chatbot'));
+  const inChatbot = (column: string) =>
+    chatbot ? `${column} IN (SELECT id FROM conversations WHERE chatbot = $2)` : 'TRUE';
   const client = await pool.connect();
   try {
     const yearsRes = await client.query<{ y: number; current: number }>(
@@ -48,18 +55,23 @@ export async function GET(req: NextRequest) {
        )
        SELECT mo.month,
               (SELECT COUNT(DISTINCT cm.conversation_id) FROM chat_messages cm
-                WHERE cm.created_at >= mo.start_at AND cm.created_at < mo.end_at) AS conversations,
+                WHERE cm.created_at >= mo.start_at AND cm.created_at < mo.end_at
+                  AND ${inChatbot('cm.conversation_id')}) AS conversations,
               (SELECT COUNT(*) FROM chat_messages cm
-                WHERE cm.role = 'user' AND cm.created_at >= mo.start_at AND cm.created_at < mo.end_at) AS questions,
+                WHERE cm.role = 'user' AND cm.created_at >= mo.start_at AND cm.created_at < mo.end_at
+                  AND ${inChatbot('cm.conversation_id')}) AS questions,
               (SELECT COUNT(*) FROM human_help_requests h
-                WHERE h.created_at >= mo.start_at AND h.created_at < mo.end_at) AS escalations,
-              (SELECT COUNT(*) FROM message_feedback f
-                WHERE f.rating = 'up' AND f.created_at >= mo.start_at AND f.created_at < mo.end_at) AS thumbs_up,
-              (SELECT COUNT(*) FROM message_feedback f
-                WHERE f.rating = 'down' AND f.created_at >= mo.start_at AND f.created_at < mo.end_at) AS thumbs_down
+                WHERE h.created_at >= mo.start_at AND h.created_at < mo.end_at
+                  AND ${inChatbot('h.conversation_id')}) AS escalations,
+              (SELECT COUNT(*) FROM message_feedback f JOIN chat_messages fm ON fm.id = f.message_id
+                WHERE f.rating = 'up' AND f.created_at >= mo.start_at AND f.created_at < mo.end_at
+                  AND ${inChatbot('fm.conversation_id')}) AS thumbs_up,
+              (SELECT COUNT(*) FROM message_feedback f JOIN chat_messages fm ON fm.id = f.message_id
+                WHERE f.rating = 'down' AND f.created_at >= mo.start_at AND f.created_at < mo.end_at
+                  AND ${inChatbot('fm.conversation_id')}) AS thumbs_down
          FROM months mo
         ORDER BY mo.month`,
-      [year]
+      chatbot ? [year, chatbot] : [year]
     );
 
     const months = result.rows.map((r) => ({
@@ -75,7 +87,7 @@ export async function GET(req: NextRequest) {
       const name = (m: number) =>
         new Date(Date.UTC(year, m - 1, 1)).toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
       return csvResponse(
-        `monthly-${year}.csv`,
+        `monthly-${chatbot ? `${chatbot}-` : ''}${year}.csv`,
         ['Month', 'Conversations', 'Questions', 'Escalations', 'Thumbs up', 'Thumbs down'],
         months.map((m) => [`${name(m.month)} ${year}`, m.conversations, m.questions, m.escalations, m.thumbsUp, m.thumbsDown])
       );

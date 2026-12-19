@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import AdminMenu from '@/components/AdminMenu';
 import MonthlyTotals from '@/components/admin/MonthlyTotals';
+import { CHATBOTS, chatbotLabel } from '@/lib/chatbots';
 
 interface Metrics {
   conversations: number;
@@ -54,8 +55,23 @@ interface EscalationItem {
   createdAt: string;
 }
 
+interface ChatbotRow {
+  id: string;
+  label: string;
+  conversations: number;
+  questions: number;
+  thumbsUp: number;
+  thumbsDown: number;
+  thumbsDownRate: number | null;
+  escalations: number;
+  escalationsPending: number;
+  escalationRate: number | null;
+}
+
 interface MonitorResponse {
   days: number;
+  chatbot: string | null;
+  byChatbot: ChatbotRow[];
   metrics: Metrics;
   daily: DailyPoint[];
   recentThumbsDown: DownItem[];
@@ -314,17 +330,101 @@ function StatTile({
   );
 }
 
+// How each chatbot did in the chosen window, side by side. Only chatbots with
+// any activity get a row; clicking one narrows the page to it.
+function ChatbotComparison({
+  rows,
+  selected,
+  onSelect,
+}: {
+  rows: ChatbotRow[];
+  selected: string;
+  onSelect: (id: string) => void;
+}) {
+  const active = rows.filter((r) => r.conversations > 0 || r.thumbsUp + r.thumbsDown > 0 || r.escalations > 0);
+  const quiet = rows.length - active.length;
+  return (
+    <section className="bg-white rounded-xl border shadow-sm overflow-hidden mb-5" style={{ borderColor: '#e6e6e6' }}>
+      <div className="px-4 py-3 border-b flex items-center gap-2" style={{ borderColor: '#f0f0f0' }}>
+        <MessagesSquare size={14} style={{ color: '#ba0c2f' }} />
+        <h2 className="text-[14px] font-semibold" style={{ color: '#141414' }}>
+          By chatbot
+        </h2>
+        <span className="text-[11px]" style={{ color: '#999' }}>
+          (click a row to see only that chatbot)
+        </span>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-[13px]">
+          <thead>
+            <tr className="text-left" style={{ color: '#999' }}>
+              <th className="font-semibold uppercase text-[10px] tracking-wider px-4 py-2">Chatbot</th>
+              <th className="font-semibold uppercase text-[10px] tracking-wider px-4 py-2 text-right">Conversations</th>
+              <th className="font-semibold uppercase text-[10px] tracking-wider px-4 py-2 text-right">Questions</th>
+              <th className="font-semibold uppercase text-[10px] tracking-wider px-4 py-2 text-right">Thumbs-down rate</th>
+              <th className="font-semibold uppercase text-[10px] tracking-wider px-4 py-2 text-right">Escalation rate</th>
+              <th className="font-semibold uppercase text-[10px] tracking-wider px-4 py-2 text-right">Pending</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y" style={{ borderColor: '#f5f5f5' }}>
+            {active.map((r) => {
+              const isSelected = r.id === selected;
+              const badDown = r.thumbsDownRate !== null && r.thumbsDownRate >= 0.25;
+              return (
+                <tr
+                  key={r.id}
+                  onClick={() => onSelect(isSelected ? '' : r.id)}
+                  className="cursor-pointer hover:bg-[#fafafb]"
+                  style={isSelected ? { background: 'rgba(186,12,47,0.05)' } : undefined}
+                  title={isSelected ? 'Show every chatbot again' : `Show only ${r.label}`}
+                >
+                  <td className="px-4 py-2.5 font-medium" style={{ color: isSelected ? '#ba0c2f' : '#141414' }}>{r.label}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums" style={{ color: '#555' }}>{r.conversations.toLocaleString()}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums" style={{ color: '#555' }}>{r.questions.toLocaleString()}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums" style={{ color: badDown ? '#ba0c2f' : '#555' }}>
+                    {pct(r.thumbsDownRate)}
+                    <span className="text-[11px]" style={{ color: '#aaa' }}> ({r.thumbsDown}/{r.thumbsUp + r.thumbsDown})</span>
+                  </td>
+                  <td className="px-4 py-2.5 text-right tabular-nums" style={{ color: '#555' }}>{pct(r.escalationRate)}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums" style={{ color: r.escalationsPending > 0 ? '#ba0c2f' : '#555' }}>
+                    {r.escalationsPending}
+                  </td>
+                </tr>
+              );
+            })}
+            {active.length === 0 && (
+              <tr>
+                <td colSpan={6} className="px-4 py-6 text-center" style={{ color: '#999' }}>
+                  No chatbot activity in this window.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      {quiet > 0 && (
+        <p className="px-4 py-2 border-t text-[11px]" style={{ borderColor: '#f0f0f0', color: '#999' }}>
+          {quiet} other chatbot{quiet === 1 ? '' : 's'} had no activity in this window.
+        </p>
+      )}
+    </section>
+  );
+}
+
 export default function MonitorPage() {
   const [days, setDays] = useState(7);
+  // '' = every chatbot; otherwise one chatbot id (src/lib/chatbots.ts).
+  const [chatbot, setChatbot] = useState('');
   const [data, setData] = useState<MonitorResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async (d: number) => {
+  const load = useCallback(async (d: number, bot: string) => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/admin/monitor?days=${d}`, { cache: 'no-store' });
+      const qs = bot ? `&chatbot=${encodeURIComponent(bot)}` : '';
+      const res = await fetch(`/api/admin/monitor?days=${d}${qs}`, { cache: 'no-store' });
       if (!res.ok) throw new Error(`Failed: ${res.status}`);
       setData(await res.json());
     } catch (e) {
@@ -339,8 +439,8 @@ export default function MonitorPage() {
     // load() awaits a fetch before the meaningful setState calls; the synchronous
     // setLoading(true) is the intended "request started" signal.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    load(days);
-  }, [days, load]);
+    load(days, chatbot);
+  }, [days, chatbot, load]);
 
   const deleteFeedback = useCallback(
     async (id: number) => {
@@ -350,9 +450,9 @@ export default function MonitorPage() {
         return;
       }
       // Reload so the thumbs-down tile and rates reflect the removal.
-      await load(days);
+      await load(days, chatbot);
     },
-    [days, load]
+    [days, chatbot, load]
   );
 
   const m = data?.metrics;
@@ -378,7 +478,7 @@ export default function MonitorPage() {
             </p>
           </div>
           <button
-            onClick={() => load(days)}
+            onClick={() => load(days, chatbot)}
             className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-medium text-white/90 hover:text-white border border-white/20 hover:bg-white/10 transition-colors cursor-pointer"
             title="Refresh"
           >
@@ -409,8 +509,21 @@ export default function MonitorPage() {
               </button>
             );
           })}
+          <label htmlFor="monitor-chatbot" className="sr-only">Chatbot</label>
+          <select
+            id="monitor-chatbot"
+            value={chatbot}
+            onChange={(e) => setChatbot(e.target.value)}
+            className="ml-1 rounded-lg border px-3 py-1.5 text-[13px] outline-none bg-white cursor-pointer"
+            style={{ borderColor: chatbot ? '#ba0c2f' : '#e6e6e6', color: '#141414' }}
+          >
+            <option value="">All chatbots</option>
+            {CHATBOTS.map((c) => (
+              <option key={c.id} value={c.id}>{c.label}</option>
+            ))}
+          </select>
           <a
-            href={`/api/admin/feedback/export?days=${days}`}
+            href={`/api/admin/feedback/export?days=${days}${chatbot ? `&chatbot=${encodeURIComponent(chatbot)}` : ''}`}
             className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border bg-white text-[13px] font-medium transition-colors hover:bg-gray-50 no-underline"
             style={{ borderColor: '#e6e6e6', color: '#141414' }}
             title="Download the answer feedback in this window as a CSV file"
@@ -427,6 +540,14 @@ export default function MonitorPage() {
 
         {m && (
           <>
+            {chatbot && (
+              <p className="mb-3 text-[13px]" style={{ color: '#444' }}>
+                Showing <strong>{chatbotLabel(chatbot)}</strong> only.{' '}
+                <button onClick={() => setChatbot('')} className="underline cursor-pointer" style={{ color: '#ba0c2f' }}>
+                  Show all chatbots
+                </button>
+              </p>
+            )}
             {/* Stat tiles */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
               <StatTile
@@ -466,6 +587,8 @@ export default function MonitorPage() {
               </div>
               <DailyChart daily={data.daily} />
             </div>
+
+            <ChatbotComparison rows={data.byChatbot} selected={chatbot} onSelect={setChatbot} />
 
             {/* Actionable feeds */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -574,7 +697,7 @@ export default function MonitorPage() {
           </>
         )}
 
-        <MonthlyTotals />
+        <MonthlyTotals chatbot={chatbot} />
 
         {!m && loading && (
           <p className="text-center py-16 text-sm" style={{ color: '#999' }}>

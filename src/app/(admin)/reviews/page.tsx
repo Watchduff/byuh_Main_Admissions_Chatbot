@@ -16,12 +16,15 @@ import {
   Trash2,
 } from 'lucide-react';
 import AdminMenu from '@/components/AdminMenu';
+import ChatbotBadge from '@/components/admin/ChatbotBadge';
+import ChatbotSelect from '@/components/admin/ChatbotSelect';
 
 interface Review {
   id: string;
   messageId: number | null;
   conversationId: string | null;
   conversationTitle: string | null;
+  chatbot: string | null;
   question: string;
   answer: string;
   comment: string;
@@ -85,6 +88,7 @@ function ReviewCard({
             <Clock size={11} />
             {formatTimestamp(review.createdAt)}
           </span>
+          {review.chatbot && <ChatbotBadge chatbot={review.chatbot} />}
           <span className="text-[12px]" style={{ color: '#999' }}>· flagged by {review.createdBy}</span>
           <div className="flex-1" />
           {review.conversationId ? (
@@ -234,6 +238,8 @@ function ReviewCard({
 
 export default function ReviewsPage() {
   const [filter, setFilter] = useState<Filter>('open');
+  // '' = every chatbot; otherwise one chatbot id.
+  const [chatbot, setChatbot] = useState('');
   const [reviews, setReviews] = useState<Review[] | null>(null);
   const [counts, setCounts] = useState({ open: 0, resolved: 0 });
   const [error, setError] = useState<string | null>(null);
@@ -244,8 +250,10 @@ export default function ReviewsPage() {
     setLoading(true);
     setError(null);
     try {
-      const qs = filter === 'all' ? '' : `?status=${filter}`;
-      const res = await fetch(`/api/admin/reviews${qs}`);
+      const sp = new URLSearchParams();
+      if (filter !== 'all') sp.set('status', filter);
+      if (chatbot) sp.set('chatbot', chatbot);
+      const res = await fetch(`/api/admin/reviews?${sp.toString()}`);
       if (!res.ok) throw new Error(`Failed: ${res.status}`);
       const data: { reviews: Review[]; counts: { open: number; resolved: number } } = await res.json();
       setReviews(data.reviews);
@@ -256,7 +264,7 @@ export default function ReviewsPage() {
     } finally {
       setLoading(false);
     }
-  }, [filter]);
+  }, [filter, chatbot]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- load on mount and on filter change
@@ -343,6 +351,7 @@ export default function ReviewsPage() {
               </button>
             ))}
           </div>
+          <ChatbotSelect id="reviews-chatbot" value={chatbot} onChange={setChatbot} />
           <p className="text-[12px] sm:ml-auto" style={{ color: '#666' }}>
             Flag an answer from <Link href="/conversations" className="font-medium hover:underline" style={{ color: '#946f0a' }}>Conversations</Link> with &ldquo;Review this answer&rdquo;.
           </p>

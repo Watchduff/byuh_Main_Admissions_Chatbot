@@ -47,6 +47,8 @@ export interface ReviewRow {
   resolution_note: string | null;
   created_at: string;
   conversation_title?: string | null;
+  /** Chatbot the conversation came from (src/lib/chatbots.ts), when joined. */
+  chatbot?: string | null;
 }
 
 export const REVIEW_COLUMNS = `r.id, r.message_id, r.conversation_id, r.question_text, r.answer_text,
@@ -59,6 +61,7 @@ export function reviewToClient(r: ReviewRow) {
     messageId: r.message_id,
     conversationId: r.conversation_id,
     conversationTitle: r.conversation_title ?? null,
+    chatbot: r.chatbot ?? null,
     question: r.question_text,
     answer: r.answer_text,
     comment: r.comment,

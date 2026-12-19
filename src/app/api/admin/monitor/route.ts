@@ -1,6 +1,9 @@
 import { pool } from '@/db/index';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
+import { ensureAdminConsoleSchema } from '@/lib/admin-console';
+import { chatbotFilter } from '@/lib/chatbot-filter';
+import { chatbotCategories } from '@/lib/chatbots';
 
 export const runtime = 'nodejs';
 
@@ -9,6 +12,9 @@ export const runtime = 'nodejs';
 // flows into the signals the launch needs on day one: volume, escalation rate,
 // thumbs-down rate, a short daily trend, and the two actionable feeds
 // (recent 👎 answers and recent escalations). Read-only.
+//
+// `?chatbot=<id>` limits everything to one chatbot's conversations. The
+// `byChatbot` list always covers every chatbot, for the comparison table.
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin();
   if (auth instanceof NextResponse) return auth;
@@ -17,6 +23,8 @@ export async function GET(req: NextRequest) {
   const daysRaw = Number(req.nextUrl.searchParams.get('days'));
   const days = [1, 7, 30, 0].includes(daysRaw) ? daysRaw : 7;
   const allTime = days === 0;
+  await ensureAdminConsoleSchema();
+  const { chatbot, params, inChatbot } = chatbotFilter(req.nextUrl.searchParams.get('chatbot'));
 
   // Integer-only interval, inlined safely (never user-controlled text).
   const inWindow = (col: string) =>
@@ -24,28 +32,32 @@ export async function GET(req: NextRequest) {
 
   const client = await pool.connect();
   try {
-    const [volume, escal, fb, daily, downs, escalations] = await Promise.all([
+    const [volume, escal, fb, daily, downs, escalations, cmpVolume, cmpFeedback, cmpEscal] = await Promise.all([
       client.query(
         `SELECT
            COUNT(DISTINCT cm.conversation_id)                  AS conversations,
            COUNT(*) FILTER (WHERE cm.role = 'user')            AS user_messages,
            COUNT(*) FILTER (WHERE cm.role = 'assistant')       AS assistant_messages
          FROM chat_messages cm
-         WHERE ${inWindow('cm.created_at')}`
+         WHERE ${inWindow('cm.created_at')} AND ${inChatbot('cm.conversation_id')}`,
+        params
       ),
       client.query(
         `SELECT
            COUNT(*)                                   AS total,
            COUNT(*) FILTER (WHERE status = 'pending') AS pending
          FROM human_help_requests
-         WHERE ${inWindow('created_at')}`
+         WHERE ${inWindow('created_at')} AND ${inChatbot('conversation_id')}`,
+        params
       ),
       client.query(
         `SELECT
            COUNT(*) FILTER (WHERE rating = 'up')   AS up,
            COUNT(*) FILTER (WHERE rating = 'down') AS down
-         FROM message_feedback
-         WHERE ${inWindow('created_at')}`
+         FROM message_feedback mf
+         JOIN chat_messages fm ON fm.id = mf.message_id
+         WHERE ${inWindow('mf.created_at')} AND ${inChatbot('fm.conversation_id')}`,
+        params
       ),
       // Daily trend: one bucket per day, capped at 30 days back.
       client.query(
@@ -58,8 +70,10 @@ export async function GET(req: NextRequest) {
                   INTERVAL '1 day') AS d
            LEFT JOIN chat_messages cm
              ON cm.created_at >= d AND cm.created_at < d + INTERVAL '1 day'
+            AND ${inChatbot('cm.conversation_id')}
           GROUP BY d
-          ORDER BY d`
+          ORDER BY d`,
+        params
       ),
       // Recent 👎 answers with the question that prompted them — the content-gap
       // worklist for the improvement process.
@@ -74,15 +88,47 @@ export async function GET(req: NextRequest) {
            FROM message_feedback mf
            JOIN chat_messages a ON a.id = mf.message_id
           WHERE mf.rating = 'down' AND ${inWindow('mf.created_at')}
+            AND ${inChatbot('a.conversation_id')}
           ORDER BY mf.created_at DESC
-          LIMIT 8`
+          LIMIT 8`,
+        params
       ),
       client.query(
         `SELECT id, conversation_id, user_question, reason, status, created_at
            FROM human_help_requests
-          WHERE ${inWindow('created_at')}
+          WHERE ${inWindow('created_at')} AND ${inChatbot('conversation_id')}
           ORDER BY created_at DESC
-          LIMIT 8`
+          LIMIT 8`,
+        params
+      ),
+      // Comparison across every chatbot (ignores the chatbot filter).
+      client.query<{ chatbot: string; conversations: string; questions: string }>(
+        `SELECT c.chatbot,
+                COUNT(DISTINCT cm.conversation_id)        AS conversations,
+                COUNT(*) FILTER (WHERE cm.role = 'user')  AS questions
+           FROM chat_messages cm
+           JOIN conversations c ON c.id = cm.conversation_id
+          WHERE ${inWindow('cm.created_at')}
+          GROUP BY c.chatbot`
+      ),
+      client.query<{ chatbot: string; up: string; down: string }>(
+        `SELECT c.chatbot,
+                COUNT(*) FILTER (WHERE mf.rating = 'up')   AS up,
+                COUNT(*) FILTER (WHERE mf.rating = 'down') AS down
+           FROM message_feedback mf
+           JOIN chat_messages cm ON cm.id = mf.message_id
+           JOIN conversations c ON c.id = cm.conversation_id
+          WHERE ${inWindow('mf.created_at')}
+          GROUP BY c.chatbot`
+      ),
+      client.query<{ chatbot: string; total: string; pending: string }>(
+        `SELECT c.chatbot,
+                COUNT(*)                                     AS total,
+                COUNT(*) FILTER (WHERE h.status = 'pending') AS pending
+           FROM human_help_requests h
+           JOIN conversations c ON c.id = h.conversation_id
+          WHERE ${inWindow('h.created_at')}
+          GROUP BY c.chatbot`
       ),
     ]);
 
@@ -95,11 +141,38 @@ export async function GET(req: NextRequest) {
     const down = Number(fb.rows[0]?.down ?? 0);
     const rated = up + down;
 
+    // One row per chatbot, with the same rates as the headline metrics.
+    const counts = Object.fromEntries(cmpVolume.rows.map((r) => [r.chatbot, Number(r.conversations)]));
+    for (const r of [...cmpFeedback.rows, ...cmpEscal.rows]) counts[r.chatbot] ??= 0;
+    const byChatbot = chatbotCategories(counts).map((c) => {
+      const v = cmpVolume.rows.find((r) => r.chatbot === c.id);
+      const f = cmpFeedback.rows.find((r) => r.chatbot === c.id);
+      const e = cmpEscal.rows.find((r) => r.chatbot === c.id);
+      const convs = Number(v?.conversations ?? 0);
+      const cUp = Number(f?.up ?? 0);
+      const cDown = Number(f?.down ?? 0);
+      const cEsc = Number(e?.total ?? 0);
+      return {
+        id: c.id,
+        label: c.label,
+        conversations: convs,
+        questions: Number(v?.questions ?? 0),
+        thumbsUp: cUp,
+        thumbsDown: cDown,
+        thumbsDownRate: cUp + cDown > 0 ? cDown / (cUp + cDown) : null,
+        escalations: cEsc,
+        escalationsPending: Number(e?.pending ?? 0),
+        escalationRate: convs > 0 ? cEsc / convs : null,
+      };
+    });
+
     const excerpt = (s: string | null, n: number) =>
       !s ? null : s.length > n ? s.slice(0, n).trimEnd() + '…' : s;
 
     return NextResponse.json({
       days,
+      chatbot,
+      byChatbot,
       metrics: {
         conversations,
         userMessages,

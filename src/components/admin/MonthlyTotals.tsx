@@ -25,15 +25,18 @@ function monthName(year: number, month: number): string {
   return new Date(Date.UTC(year, month - 1, 1)).toLocaleString(undefined, { month: 'short', timeZone: 'UTC' });
 }
 
-export default function MonthlyTotals() {
+/** `chatbot`: '' for every chatbot, else one chatbot id (src/lib/chatbots.ts). */
+export default function MonthlyTotals({ chatbot = '' }: { chatbot?: string }) {
   const [year, setYear] = useState<number | null>(null);
   const [data, setData] = useState<MonthlyResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    const qs = year ? `?year=${year}` : '';
-    fetch(`/api/admin/monitor/monthly${qs}`, { cache: 'no-store' })
+    const sp = new URLSearchParams();
+    if (year) sp.set('year', String(year));
+    if (chatbot) sp.set('chatbot', chatbot);
+    fetch(`/api/admin/monitor/monthly?${sp.toString()}`, { cache: 'no-store' })
       .then(async (res) => {
         if (!res.ok) throw new Error(`Failed: ${res.status}`);
         return (await res.json()) as MonthlyResponse;
@@ -49,7 +52,7 @@ export default function MonthlyTotals() {
     return () => {
       cancelled = true;
     };
-  }, [year]);
+  }, [year, chatbot]);
 
   const shownYear = data?.year ?? year;
   const max = Math.max(1, ...(data?.months.map((m) => m.questions) ?? [0]));
@@ -93,7 +96,7 @@ export default function MonthlyTotals() {
           </select>
           {shownYear && (
             <a
-              href={`/api/admin/monitor/monthly?year=${shownYear}&format=csv`}
+              href={`/api/admin/monitor/monthly?year=${shownYear}&format=csv${chatbot ? `&chatbot=${encodeURIComponent(chatbot)}` : ''}`}
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border bg-white text-[12px] font-medium transition-colors hover:bg-gray-50 no-underline"
               style={{ borderColor: '#e6e6e6', color: '#141414' }}
               title="Download this year's monthly totals as a CSV file"

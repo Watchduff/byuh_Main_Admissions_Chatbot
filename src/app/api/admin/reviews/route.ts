@@ -1,6 +1,7 @@
 import { pool } from '@/db/index';
 import { NextRequest, NextResponse } from 'next/server';
-import { logActivity } from '@/lib/admin-console';
+import { ensureAdminConsoleSchema, logActivity } from '@/lib/admin-console';
+import { isChatbotId } from '@/lib/chatbots';
 import { requireAdmin } from '@/lib/auth';
 import {
   ensureReviewsTable,
@@ -18,17 +19,26 @@ export async function GET(req: NextRequest) {
   if (auth instanceof NextResponse) return auth;
   await ensureReviewsTable();
 
+  await ensureAdminConsoleSchema();
   const status = req.nextUrl.searchParams.get('status');
+  // `?chatbot=<id>` keeps one chatbot's reviews; the counts follow it too.
+  const chatbotParam = req.nextUrl.searchParams.get('chatbot');
+  const chatbot = isChatbotId(chatbotParam) ? chatbotParam : null;
   const params: string[] = [];
-  let where = '';
+  const conditions: string[] = [];
   if (status === 'open' || status === 'resolved') {
     params.push(status);
-    where = 'WHERE r.status = $1';
+    conditions.push(`r.status = $${params.length}`);
   }
+  if (chatbot) {
+    params.push(chatbot);
+    conditions.push(`c.chatbot = $${params.length}`);
+  }
+  const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
 
   const [rows, counts] = await Promise.all([
     pool.query<ReviewRow>(
-      `SELECT ${REVIEW_COLUMNS}, c.title AS conversation_title
+      `SELECT ${REVIEW_COLUMNS}, c.title AS conversation_title, c.chatbot
          FROM answer_reviews r
          LEFT JOIN conversations c ON c.id = r.conversation_id
          ${where}
@@ -37,9 +47,12 @@ export async function GET(req: NextRequest) {
       params
     ),
     pool.query<{ open: string; resolved: string }>(
-      `SELECT COUNT(*) FILTER (WHERE status = 'open')     AS open,
-              COUNT(*) FILTER (WHERE status = 'resolved') AS resolved
-         FROM answer_reviews`
+      `SELECT COUNT(*) FILTER (WHERE r.status = 'open')     AS open,
+              COUNT(*) FILTER (WHERE r.status = 'resolved') AS resolved
+         FROM answer_reviews r
+         LEFT JOIN conversations c ON c.id = r.conversation_id
+        ${chatbot ? 'WHERE c.chatbot = $1' : ''}`,
+      chatbot ? [chatbot] : []
     ),
   ]);
 

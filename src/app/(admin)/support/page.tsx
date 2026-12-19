@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { Inbox, CheckCircle2, Clock, Send, RefreshCw, ChevronDown, ChevronUp, Power } from 'lucide-react';
 import AdminMenu from '@/components/AdminMenu';
+import ChatbotBadge from '@/components/admin/ChatbotBadge';
+import ChatbotSelect from '@/components/admin/ChatbotSelect';
 
 interface TranscriptEntry {
   role: string;
@@ -15,6 +17,7 @@ interface HelpRequest {
   id: string;
   conversationId: string;
   conversationTitle: string;
+  chatbot: string;
   userQuestion: string;
   reason: string | null;
   status: 'pending' | 'answered';
@@ -38,6 +41,8 @@ function formatTimestamp(iso: string): string {
 
 export default function SupportPage() {
   const [filter, setFilter] = useState<Filter>('pending');
+  // '' = every chatbot; otherwise one chatbot id.
+  const [chatbot, setChatbot] = useState('');
   const [requests, setRequests] = useState<HelpRequest[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -53,8 +58,10 @@ export default function SupportPage() {
     setLoading(true);
     setError(null);
     try {
-      const qs = filter === 'all' ? '' : `?status=${filter}`;
-      const res = await fetch(`/api/support/requests${qs}`);
+      const sp = new URLSearchParams();
+      if (filter !== 'all') sp.set('status', filter);
+      if (chatbot) sp.set('chatbot', chatbot);
+      const res = await fetch(`/api/support/requests?${sp.toString()}`);
       if (!res.ok) throw new Error(`Failed: ${res.status}`);
       const data: HelpRequest[] = await res.json();
       setRequests(data);
@@ -64,7 +71,7 @@ export default function SupportPage() {
     } finally {
       setLoading(false);
     }
-  }, [filter]);
+  }, [filter, chatbot]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- load/reset on change, same pattern as the chat page
@@ -259,6 +266,7 @@ export default function SupportPage() {
                 </button>
               ))}
             </div>
+            <ChatbotSelect id="support-chatbot" value={chatbot} onChange={setChatbot} />
           </div>
         </div>
 
@@ -319,6 +327,7 @@ export default function SupportPage() {
                     <span className="text-[12px]" style={{ color: '#666' }}>
                       {formatTimestamp(r.createdAt)}
                     </span>
+                    {r.chatbot && <ChatbotBadge chatbot={r.chatbot} />}
                     <span className="text-[12px] truncate" style={{ color: '#999' }}>
                       · {r.conversationTitle}
                     </span>
