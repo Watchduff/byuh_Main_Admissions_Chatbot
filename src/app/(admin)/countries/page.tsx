@@ -157,7 +157,7 @@ export default function CountriesPage() {
   async function remove() {
     if (typeof selectedId !== 'number') return;
     const name = selected?.country ?? 'this row';
-    if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
+    if (!confirm(`Delete "${name}"? It moves to Trash, where you can restore it.`)) return;
     setDeleting(true);
     try {
       const res = await fetch(`/api/countries/${selectedId}`, { method: 'DELETE' });

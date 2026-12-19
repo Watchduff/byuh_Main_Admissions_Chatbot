@@ -279,7 +279,7 @@ function RowMenu({ onDelete }: { onDelete: () => Promise<void> }) {
             role="menuitem"
             disabled={busy}
             onClick={async () => {
-              if (!confirm('Delete this thumbs-down? This removes the rating (and its comment) permanently. The conversation itself is kept.')) {
+              if (!confirm('Delete this thumbs-down? The rating and its comment move to Trash, where you can restore them. The conversation itself is kept.')) {
                 return;
               }
               setBusy(true);

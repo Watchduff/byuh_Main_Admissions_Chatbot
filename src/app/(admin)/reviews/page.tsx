@@ -291,7 +291,7 @@ export default function ReviewsPage() {
     act(id, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, 'Failed to update review');
 
   function remove(id: string) {
-    if (!confirm('Delete this review? This cannot be undone.')) return;
+    if (!confirm('Delete this review? It moves to Trash, where you can restore it.')) return;
     act(id, { method: 'DELETE' }, 'Failed to delete review');
   }
 

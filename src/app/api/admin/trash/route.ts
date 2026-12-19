@@ -2,11 +2,13 @@ import { pool } from '@/db/index';
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
 import { ensureAdminConsoleSchema } from '@/lib/admin-console';
+import { listTrash } from '@/lib/admin-trash';
 
 export const runtime = 'nodejs';
 
-// Conversations an admin moved to the trash, newest first. Restoring and
-// permanent deletion go through /api/admin/conversations/[id].
+// Everything in the admin Trash, newest first: conversations (restored or
+// deleted for good through /api/admin/conversations/[id]) and every other
+// deleted item (through /api/admin/trash/[id]). Saved snapshots are never sent.
 export async function GET() {
   const auth = await requireAdmin();
   if (auth instanceof NextResponse) return auth;
@@ -30,7 +32,17 @@ export async function GET() {
       LIMIT 500`
   );
 
+  const items = await listTrash();
+
   return NextResponse.json({
+    items: items.map((r) => ({
+      id: r.id,
+      kind: r.kind,
+      label: r.label,
+      chatbot: r.chatbot,
+      deletedAt: r.deleted_at,
+      deletedBy: r.deleted_by,
+    })),
     conversations: result.rows.map((r) => ({
       id: r.id,
       title: r.title,

@@ -2,6 +2,7 @@ import { pool } from '@/db/index';
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
 import { logActivity } from '@/lib/admin-console';
+import { moveToTrash } from '@/lib/admin-trash';
 
 export const runtime = 'nodejs';
 
@@ -157,24 +158,17 @@ export async function DELETE(
   const id = parseId(idRaw);
   if (id === null) return NextResponse.json({ error: 'invalid id' }, { status: 400 });
 
-  const client = await pool.connect();
-  try {
-    const result = await client.query(
-      'DELETE FROM country_criteria WHERE id = $1 RETURNING id, country',
-      [id]
-    );
-    if (result.rows.length === 0) {
-      return NextResponse.json({ error: 'not found' }, { status: 404 });
-    }
-    await logActivity({
-      adminEmail: auth.email,
-      action: 'delete_country',
-      targetType: 'country',
-      targetId: id,
-      detail: result.rows[0].country as string,
-    });
-    return NextResponse.json({ ok: true });
-  } finally {
-    client.release();
+  // Moves to the Trash, where it can be restored.
+  const country = await moveToTrash('country', id, auth.email);
+  if (country === null) {
+    return NextResponse.json({ error: 'not found' }, { status: 404 });
   }
+  await logActivity({
+    adminEmail: auth.email,
+    action: 'delete_country',
+    targetType: 'country',
+    targetId: id,
+    detail: country,
+  });
+  return NextResponse.json({ ok: true });
 }

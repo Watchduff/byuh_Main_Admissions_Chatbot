@@ -90,7 +90,7 @@ export default function TeamPage() {
   }
 
   async function remove(m: Member) {
-    if (!window.confirm(`Remove admin access for ${m.email}? They will be signed out and can't sign in again unless invited.`)) return;
+    if (!window.confirm(`Remove admin access for ${m.email}? They will be signed out right away. The account moves to Trash, where you can restore it.`)) return;
     setBusyId(m.id);
     setError(null);
     try {

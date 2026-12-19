@@ -2,6 +2,7 @@ import { pool } from '@/db/index';
 import { NextResponse } from 'next/server';
 import { logActivity } from '@/lib/admin-console';
 import { requireAdmin } from '@/lib/auth';
+import { moveToTrash } from '@/lib/admin-trash';
 import {
   ensureReviewsTable,
   MAX_REVIEW_TEXT,
@@ -68,7 +69,7 @@ export async function PATCH(
   return NextResponse.json(reviewToClient(result.rows[0]));
 }
 
-// Delete a review filed by mistake.
+// Delete a review filed by mistake (it moves to the Trash).
 export async function DELETE(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -81,11 +82,8 @@ export async function DELETE(
   if (!UUID_REGEX.test(id)) {
     return NextResponse.json({ error: 'invalid review id' }, { status: 400 });
   }
-  const result = await pool.query<{ question_text: string }>(
-    'DELETE FROM answer_reviews WHERE id = $1 RETURNING question_text',
-    [id]
-  );
-  if (result.rowCount === 0) {
+  const label = await moveToTrash('review', id, auth.email);
+  if (label === null) {
     return NextResponse.json({ error: 'Review not found' }, { status: 404 });
   }
   await logActivity({
@@ -93,7 +91,7 @@ export async function DELETE(
     action: 'delete_review',
     targetType: 'review',
     targetId: id,
-    detail: result.rows[0]?.question_text ?? null,
+    detail: label,
   });
   return NextResponse.json({ ok: true });
 }

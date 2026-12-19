@@ -52,6 +52,8 @@ export const ACTIVITY_ACTIONS = {
   invite_admin: 'Invited someone to the admin panel',
   cancel_invite: 'Cancelled an admin invite',
   remove_admin: "Removed someone's admin access",
+  restore_from_trash: 'Restored an item from trash',
+  delete_from_trash: 'Permanently deleted an item from trash',
 } as const;
 
 export type ActivityAction = keyof typeof ACTIVITY_ACTIONS;

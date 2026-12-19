@@ -1,12 +1,12 @@
-import { pool } from '@/db/index';
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
 import { logActivity } from '@/lib/admin-console';
+import { moveToTrash } from '@/lib/admin-trash';
 
 export const runtime = 'nodejs';
 
-// Delete one 👍/👎 rating (e.g. a test rating left while trying the bot). Only
-// the feedback row is removed — the conversation and its messages stay.
+// Delete one 👍/👎 rating (e.g. a test rating left while trying the bot). The
+// rating moves to the Trash; the conversation and its messages stay.
 export async function DELETE(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -20,11 +20,8 @@ export async function DELETE(
     return NextResponse.json({ error: 'invalid feedback id' }, { status: 400 });
   }
 
-  const result = await pool.query<{ rating: string }>(
-    'DELETE FROM message_feedback WHERE id = $1 RETURNING rating',
-    [id]
-  );
-  if (result.rowCount === 0) {
+  const label = await moveToTrash('feedback', id, auth.email);
+  if (label === null) {
     return NextResponse.json({ error: 'not found' }, { status: 404 });
   }
   await logActivity({
@@ -32,7 +29,7 @@ export async function DELETE(
     action: 'delete_feedback',
     targetType: 'feedback',
     targetId: id,
-    detail: result.rows[0]?.rating === 'up' ? 'Thumbs-up rating' : 'Thumbs-down rating',
+    detail: label,
   });
   return NextResponse.json({ ok: true });
 }

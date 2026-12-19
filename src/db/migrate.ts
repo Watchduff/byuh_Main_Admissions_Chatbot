@@ -355,7 +355,7 @@ async function migrate() {
     console.log('✓ answer_reviews table ready');
 
     await client.query(ADMIN_CONSOLE_SQL);
-    console.log('✓ admin_activity_log table and conversation flag/trash columns ready');
+    console.log('✓ admin_activity_log, admin_trash and conversation flag/trash columns ready');
 
     await client.query(ANSWER_TRACE_SQL);
     console.log('✓ answer_traces table ready');
